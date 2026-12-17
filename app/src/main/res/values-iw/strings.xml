@@ -189,4 +189,25 @@
     <string name="auto_unknown_trigger">טריגר לא ידוע</string>
     <string name="auto_scan_btn">QR</string>
     <string name="auto_scan_hint">מקמו את קוד ה‑QR במסגרת</string>
+    <string name="csv_title">נתונים</string>
+    <string name="collel_label">שם הכולל</string>
+    <string name="collel_dialog_title">שם הכולל</string>
+    <string name="collel_save">שמירה</string>
+    <string name="csv_export">ייצוא ל-CSV</string>
+    <string name="csv_import">ייבוא מקובץ CSV</string>
+    <string name="csv_export_done">%1$d שורות יוצאו</string>
+    <string name="csv_bad">הקובץ לא קריא או ריק</string>
+    <string name="csv_import_done">%1$d שורות יובאו, %2$d דולגו</string>
+    <string name="csv_import_cancelled">הייבוא בוטל</string>
+    <string name="csv_conflict_title">התנגשויות בייבוא</string>
+    <string name="csv_conflict_desc">השעות האלה כבר רשומות עם ערך אחר. כברירת מחדל נשמר הערך הקיים.</string>
+    <string name="csv_keep_all">שמור הכול</string>
+    <string name="csv_replace_all">דרוס הכול</string>
+    <string name="csv_apply">החל</string>
+    <string name="csv_cancel">ביטול</string>
+    <string name="csv_current">קיים</string>
+    <string name="csv_incoming">מהקובץ</string>
+    <string name="csv_arrival">הגעה</string>
+    <string name="csv_departure">יציאה</string>
+    <string name="csv_seder">סדר %1$d</string>
 </resources>

@@ -189,4 +189,25 @@
     <string name="auto_unknown_trigger">Déclencheur inconnu</string>
     <string name="auto_scan_btn">QR</string>
     <string name="auto_scan_hint">Placez le QR code dans le cadre</string>
+    <string name="csv_title">Données</string>
+    <string name="collel_label">Nom du collel</string>
+    <string name="collel_dialog_title">Nom du collel</string>
+    <string name="collel_save">Enregistrer</string>
+    <string name="csv_export">Exporter en CSV</string>
+    <string name="csv_import">Importer un CSV</string>
+    <string name="csv_export_done">%1$d ligne(s) exportée(s)</string>
+    <string name="csv_bad">Fichier illisible ou vide</string>
+    <string name="csv_import_done">%1$d ligne(s) importée(s), %2$d ignorée(s)</string>
+    <string name="csv_import_cancelled">Import annulé</string>
+    <string name="csv_conflict_title">Conflits à l\'import</string>
+    <string name="csv_conflict_desc">Ces heures existent déjà avec une autre valeur. Par défaut, la valeur actuelle est gardée.</string>
+    <string name="csv_keep_all">Tout garder</string>
+    <string name="csv_replace_all">Tout écraser</string>
+    <string name="csv_apply">Appliquer</string>
+    <string name="csv_cancel">Annuler</string>
+    <string name="csv_current">Actuel</string>
+    <string name="csv_incoming">Fichier</string>
+    <string name="csv_arrival">Arrivée</string>
+    <string name="csv_departure">Départ</string>
+    <string name="csv_seder">Seder %1$d</string>
 </resources>

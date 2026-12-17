@@ -201,6 +201,26 @@ object DataStore {
         )
     }
 
+    const val DEFAULT_COLLEL = "Collel Lev Mordehaï"
+    private const val COLLEL_KEY = "collel_name"
+
+    fun collelName(): String = prefs.getString(COLLEL_KEY, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_COLLEL
+
+    fun setCollelName(name: String) {
+        prefs.edit().putString(COLLEL_KEY, name.trim().ifBlank { DEFAULT_COLLEL }).apply()
+    }
+
+    /** Toutes les journées enregistrées (pour l'export CSV). */
+    fun allDays(): Map<LocalDate, DayRecord> {
+        val out = linkedMapOf<LocalDate, DayRecord>()
+        prefs.all.keys.forEach { k ->
+            if (k.startsWith(DAY_PREFIX)) {
+                runCatching { LocalDate.parse(k.removePrefix(DAY_PREFIX)) }.getOrNull()?.let { out[it] = loadDay(it) }
+            }
+        }
+        return out
+    }
+
     fun loadDay(date: LocalDate): DayRecord {
         val raw = prefs.getString(DAY_PREFIX + date.toString(), null) ?: return DayRecord()
         return runCatching {

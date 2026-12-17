@@ -5,7 +5,13 @@ import android.app.TimePickerDialog
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.graphics.Typeface
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import java.time.LocalDate
 import android.widget.TimePicker
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +48,36 @@ class SettingsActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, getString(R.string.toast_cal_perm_denied), Toast.LENGTH_SHORT).show()
                 render()
+            }
+        }
+
+    private val exportLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+            if (uri == null) return@registerForActivityResult
+            val (text, count) = CsvBackup.export()
+            val ok = runCatching {
+                contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            }.isSuccess
+            setCsvInfo(if (ok) getString(R.string.csv_export_done, count) else getString(R.string.csv_bad))
+        }
+
+    private val importLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            val text = runCatching {
+                contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            }.getOrNull()
+            if (text == null) {
+                setCsvInfo(getString(R.string.csv_bad))
+                return@registerForActivityResult
+            }
+            val plan = CsvBackup.plan(text)
+            if (plan.rows.isEmpty()) {
+                setCsvInfo(getString(R.string.csv_bad))
+            } else if (plan.conflicts.isEmpty()) {
+                applyPlan(plan, false)
+            } else {
+                showConflicts(plan)
             }
         }
 
@@ -113,6 +149,11 @@ class SettingsActivity : AppCompatActivity() {
                 persist()
             }
         }
+        findViewById<View>(R.id.rowCollel).setOnClickListener { editCollelName() }
+        findViewById<View>(R.id.rowExport).setOnClickListener {
+            exportLauncher.launch("nohehout-" + LocalDate.now() + ".csv")
+        }
+        findViewById<View>(R.id.rowImport).setOnClickListener { importLauncher.launch(arrayOf("*/*")) }
         findViewById<View>(R.id.rowCalendar).setOnClickListener {
             if (CalendarSync.hasPermission(this)) {
                 showCalendarPicker()
@@ -157,8 +198,94 @@ class SettingsActivity : AppCompatActivity() {
         render()
     }
 
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun setCsvInfo(text: String) {
+        findViewById<TextView>(R.id.tvCsvInfo).text = text
+    }
+
+    private fun editCollelName() {
+        val input = EditText(this).apply {
+            setText(DataStore.collelName())
+            setSingleLine()
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.collel_dialog_title)
+            .setView(input)
+            .setPositiveButton(R.string.collel_save) { _, _ ->
+                DataStore.setCollelName(input.text.toString())
+                render()
+            }
+            .setNegativeButton(R.string.csv_cancel, null)
+            .show()
+    }
+
+    private fun applyPlan(plan: CsvBackup.Plan, replaceAll: Boolean?) {
+        val count = CsvBackup.apply(plan, replaceAll)
+        setCsvInfo(getString(R.string.csv_import_done, count, plan.skipped))
+        render()
+    }
+
+    private fun showConflicts(plan: CsvBackup.Plan) {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        content.addView(TextView(this).apply {
+            text = getString(R.string.csv_conflict_desc)
+            textSize = 14f
+        })
+        val rows = plan.conflicts.map { c ->
+            val label = TextView(this).apply {
+                val field = getString(if (c.field == "a") R.string.csv_arrival else R.string.csv_departure)
+                text = "${c.date} · ${getString(R.string.csv_seder, c.index + 1)} · $field"
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+                setPadding(0, dp(12), 0, dp(4))
+            }
+            val current = Button(this).apply { isAllCaps = false }
+            val incoming = Button(this).apply { isAllCaps = false }
+            val pair = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                addView(current)
+                addView(incoming)
+            }
+            content.addView(label)
+            content.addView(pair)
+            Triple(c, current, incoming)
+        }
+        fun refresh() {
+            rows.forEach { (c, current, incoming) ->
+                val curText = getString(R.string.csv_current) + " : " + DataStore.formatTime(c.current)
+                val newText = getString(R.string.csv_incoming) + " : " + DataStore.formatTime(c.incoming)
+                current.text = (if (!c.useNew) "● " else "") + curText
+                incoming.text = (if (c.useNew) "● " else "") + newText
+            }
+        }
+        rows.forEach { (c, current, incoming) ->
+            current.setOnClickListener { c.useNew = false; refresh() }
+            incoming.setOnClickListener { c.useNew = true; refresh() }
+        }
+        content.addView(Button(this).apply {
+            isAllCaps = false
+            text = getString(R.string.csv_keep_all)
+            setOnClickListener { plan.conflicts.forEach { it.useNew = false }; refresh() }
+        })
+        refresh()
+        val scroll = ScrollView(this).apply { addView(content) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.csv_conflict_title)
+            .setView(scroll)
+            .setPositiveButton(R.string.csv_apply) { _, _ -> applyPlan(plan, null) }
+            .setNeutralButton(R.string.csv_replace_all) { _, _ -> applyPlan(plan, true) }
+            .setNegativeButton(R.string.csv_cancel) { _, _ -> setCsvInfo(getString(R.string.csv_import_cancelled)) }
+            .show()
+    }
+
     private fun render() {
         updating = true
+        findViewById<TextView>(R.id.tvCollelName).text = DataStore.collelName()
         tvS1Start.text = DataStore.formatTime(settings.s1Start)
         tvS1End.text = DataStore.formatTime(settings.s1End)
         tvS2Start.text = DataStore.formatTime(settings.s2Start)

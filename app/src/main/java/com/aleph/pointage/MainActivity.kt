@@ -30,6 +30,7 @@ import java.time.format.TextStyle
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvGreeting: TextView
+    private lateinit var tvCollel: TextView
     private lateinit var tvLiveClock: TextView
     private lateinit var tvDate: TextView
     private lateinit var tvHeroStatus: TextView
@@ -74,6 +75,7 @@ class MainActivity : AppCompatActivity() {
         askNotificationPermission()
 
         tvGreeting = findViewById(R.id.tvGreeting)
+        tvCollel = findViewById(R.id.tvCollel)
         tvLiveClock = findViewById(R.id.tvLiveClock)
         tvDate = findViewById(R.id.tvDate)
         tvHeroStatus = findViewById(R.id.tvHeroStatus)
@@ -163,6 +165,7 @@ class MainActivity : AppCompatActivity() {
         val dateFormat = DateTimeFormatter.ofPattern(getString(R.string.date_pattern_full), locale)
         tvDate.text = today.format(dateFormat).replaceFirstChar { it.uppercase(locale) }
         tvGreeting.text = if (now < 12 * 60) getString(R.string.greet_morning) else getString(R.string.greet_afternoon)
+        tvCollel.text = DataStore.collelName()
 
         updateChips()
         btnFix.text = getString(if (rec.departure == null) R.string.btn_fix else R.string.btn_edit)
