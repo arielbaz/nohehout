@@ -7,6 +7,13 @@ Application Android de pointage des arrivées / départs pour les deux sedarim (
 La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.1.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
 Ou via USB : `adb install -r Nohehout-v1.1.apk`.
 
+## Version web (PWA) — https://nohehout.aribaz.com
+
+La même application est aussi disponible en ligne sur **https://nohehout.aribaz.com** (hébergée sur Cloudflare Workers Static Assets, dossier `web/`). Elle fonctionne en français et en hébreu, s'installe sur l'écran d'accueil du téléphone et fonctionne hors ligne.
+**Toutes les données restent uniquement dans le téléphone** : la version web enregistre ses pointages dans le stockage local du navigateur (`localStorage`), sans compte ni serveur ; aucune donnée n'est envoyée sur Internet (une politique CSP bloque même les scripts tiers). La version web et l'APK ont chacune leurs propres données (pas de synchronisation entre les deux). Le rappel du matin fonctionne sur le Web quand la page est ouverte ou en arrière-plan (notifications du navigateur).
+
+Redéploiement : `cd web && npm install && npm run deploy` (authentification Cloudflare via `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`).
+
 ## Fonctionnement
 
 - **Jours comptés** : uniquement du **dimanche au jeudi** (les horaires ne s'appliquent pas le vendredi ni le samedi, ces jours sont affichés « Ne compte pas » et exclus des totaux).
