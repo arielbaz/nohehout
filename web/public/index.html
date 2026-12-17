@@ -108,6 +108,15 @@
     </header>
 
     <div id="settingsBody"></div>
+    <div class="set-card" id="dataCard">
+      <span class="label">Données</span>
+      <div class="set-h">Sauvegarde CSV</div>
+      <p class="set-h">Exporte tes pointages dans un fichier CSV pour ne pas les perdre. Tu peux aussi réimporter un fichier exporté.</p>
+      <button class="btn-tonal" id="btnExportCsv" type="button">Exporter en CSV</button>
+      <button class="btn-tonal" id="btnImportCsv" type="button">Importer un CSV</button>
+      <input type="file" id="fileImportCsv" accept=".csv,text/csv" hidden>
+      <div id="csvMsg" class="set-h"></div>
+    </div>
     <div class="footer" id="settingsFooter"></div>
     <div id="installWrap" class="install-wrap" hidden>
       <button class="btn-tonal" id="btnInstall" type="button"></button>
