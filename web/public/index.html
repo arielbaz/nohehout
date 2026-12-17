@@ -21,6 +21,7 @@
   <main id="viewHome" class="view">
     <header class="topbar">
       <div>
+        <div class="collel-tag" id="lblCollel"></div>
         <div class="greet" id="greet"></div>
         <h1 class="app-title">Nohehout</h1>
       </div>
@@ -108,6 +109,10 @@
     </header>
 
     <div id="settingsBody"></div>
+    <div class="set-card">
+      <span class="label">Nom du collel</span>
+      <input type="text" class="time-input" id="inputCollel" maxlength="60" style="width:100%">
+    </div>
     <div class="set-card" id="dataCard">
       <span class="label">Données</span>
       <div class="set-h">Sauvegarde CSV</div>
@@ -123,6 +128,21 @@
     </div>
   </main>
 
+</div>
+
+<!-- ================= CONFLITS À L'IMPORT CSV ================= -->
+<div class="overlay" id="csvOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="csvTitle">
+    <h2 class="sheet-title" id="csvTitle">Conflits à l'import</h2>
+    <p class="set-h">Ces valeurs existent déjà avec une autre heure. Choisis celle à garder. Par défaut, on garde la valeur actuelle.</p>
+    <div class="sheet-body" id="csvConflictBody"></div>
+    <div class="sheet-actions">
+      <button class="text-btn neutral" id="btnCsvCancel" type="button">Annuler</button>
+      <button class="text-btn neutral" id="btnCsvKeepAll" type="button">Tout garder</button>
+      <button class="text-btn neutral" id="btnCsvReplaceAll" type="button">Tout écraser</button>
+      <button class="text-btn primary" id="btnCsvApply" type="button">Appliquer</button>
+    </div>
+  </div>
 </div>
 
 <!-- ================= DIALOGUE ÉDITION D'UNE JOURNÉE ================= -->

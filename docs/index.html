@@ -268,6 +268,13 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
   box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
 }
 
+.collel-tag { font-size: 12px; opacity: 0.7; text-align: left; padding-bottom: 2px; }
+.csv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.csv-row-label { flex: 1 1 100%; font-weight: 600; }
+.csv-choice { border: 1px solid currentColor; background: transparent; border-radius: 999px; padding: 6px 12px; color: inherit; font: inherit; }
+.csv-choice[aria-pressed="true"] { background: currentColor; }
+.csv-choice[aria-pressed="true"] span { color: #fff; }
+
 </style>
 </head>
 <body>
@@ -277,6 +284,7 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
   <main id="viewHome" class="view">
     <header class="topbar">
       <div>
+        <div class="collel-tag" id="lblCollel"></div>
         <div class="greet" id="greet"></div>
         <h1 class="app-title">Nohehout</h1>
       </div>
@@ -364,6 +372,10 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
     </header>
 
     <div id="settingsBody"></div>
+    <div class="set-card">
+      <span class="label">Nom du collel</span>
+      <input type="text" class="time-input" id="inputCollel" maxlength="60" style="width:100%">
+    </div>
     <div class="set-card" id="dataCard">
       <span class="label">Données</span>
       <div class="set-h">Sauvegarde CSV</div>
@@ -379,6 +391,21 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
     </div>
   </main>
 
+</div>
+
+<!-- ================= CONFLITS À L'IMPORT CSV ================= -->
+<div class="overlay" id="csvOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="csvTitle">
+    <h2 class="sheet-title" id="csvTitle">Conflits à l'import</h2>
+    <p class="set-h">Ces valeurs existent déjà avec une autre heure. Choisis celle à garder. Par défaut, on garde la valeur actuelle.</p>
+    <div class="sheet-body" id="csvConflictBody"></div>
+    <div class="sheet-actions">
+      <button class="text-btn neutral" id="btnCsvCancel" type="button">Annuler</button>
+      <button class="text-btn neutral" id="btnCsvKeepAll" type="button">Tout garder</button>
+      <button class="text-btn neutral" id="btnCsvReplaceAll" type="button">Tout écraser</button>
+      <button class="text-btn primary" id="btnCsvApply" type="button">Appliquer</button>
+    </div>
+  </div>
 </div>
 
 <!-- ================= DIALOGUE ÉDITION D'UNE JOURNÉE ================= -->
@@ -433,6 +460,8 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
   var SETTINGS_KEY = 'nohehout_settings';
   var LANG_KEY = 'nohehout_lang';
   var REM_KEY = 'nohehout_rem_last';
+  var COLLEL_KEY = 'nohehout_collel';
+  var DEFAULT_COLLEL = 'Collel Lev Mordehaï';
   var ARRIVAL_LEAD = 30;
   var DEFAULT_SETTINGS = { s1Start: 555, s1End: 780, s2Start: 960, s2End: 1140, reminderMinute: 555, reminderEnabled: true, graceMinutes: 0 };
 
@@ -1471,30 +1500,106 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
     csvMsg(rows.length - 1 + ' ligne(s) exportée(s).');
   }
-  function importCsv(text) {
+  function parseCsvRows(text) {
     var lines = String(text || '').replace(/^\ufeff/, '').split(/\r?\n/);
-    var days = {}, count = 0, skipped = 0;
+    var rows = [], skipped = 0;
     lines.forEach(function (line, idx) {
       if (!line.trim()) return;
-      var f = line.split(';');
-      if (f.length < 4) f = line.split(',');
       if (idx === 0 && /^date/i.test(line.trim())) return;
+      var f = line.indexOf(';') >= 0 ? line.split(';') : line.split(',');
       var key = (f[0] || '').trim(), seder = (f[1] || '').trim();
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
       var i = seder === '1' ? 0 : seder === '2' ? 1 : -1;
       var a = toMinutes(f[2]), d = toMinutes(f[3]);
-      if (!m || i < 0 || (a === null && d === null)) { skipped++; return; }
-      if (!days[key]) days[key] = loadDay(key);
-      var l = a === null ? null : lateMinutes(a, startOf(i), settings.graceMinutes);
-      days[key] = withSession(days[key], i, { a: a, d: d, l: l });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || i < 0 || (a === null && d === null)) { skipped++; return; }
+      rows.push({ key: key, i: i, a: a, d: d });
+    });
+    return { rows: rows, skipped: skipped };
+  }
+  var pendingImport = null;
+  function prepareImport(text) {
+    var parsed = parseCsvRows(text);
+    var conflicts = [];
+    parsed.rows.forEach(function (row) {
+      var cur = sessionOf(loadDay(row.key), row.i);
+      ['a', 'd'].forEach(function (f) {
+        var nv = row[f];
+        if (nv === null || cur[f] === null || cur[f] === nv) return;
+        conflicts.push({ key: row.key, i: row.i, field: f, cur: cur[f], nw: nv, useNew: false });
+      });
+    });
+    pendingImport = { rows: parsed.rows, skipped: parsed.skipped, conflicts: conflicts };
+    if (conflicts.length === 0) { applyImport(false); return; }
+    renderConflicts();
+  }
+  function applyImport(replaceAll) {
+    if (!pendingImport) return;
+    var working = {}, count = 0;
+    var conflictAt = {};
+    pendingImport.conflicts.forEach(function (c) { conflictAt[c.key + '|' + c.i + '|' + c.field] = c; });
+    pendingImport.rows.forEach(function (row) {
+      if (!working[row.key]) working[row.key] = loadDay(row.key);
+      var day = working[row.key];
+      var rec = Object.assign({}, sessionOf(day, row.i));
+      ['a', 'd'].forEach(function (f) {
+        var nv = row[f];
+        if (nv === null) return;
+        if (rec[f] === null) { rec[f] = nv; return; }
+        if (rec[f] === nv) return;
+        var c = conflictAt[row.key + '|' + row.i + '|' + f];
+        if (replaceAll === true || (replaceAll !== false && c && c.useNew)) rec[f] = nv;
+      });
+      rec.l = rec.a === null ? null : lateMinutes(rec.a, startOf(row.i), settings.graceMinutes);
+      working[row.key] = withSession(day, row.i, rec);
       count++;
     });
-    Object.keys(days).forEach(function (key) { saveDay(key, days[key]); });
-    csvMsg(count + ' ligne(s) importée(s)' + (skipped ? ', ' + skipped + ' ignorée(s)' : '') + '.');
+    Object.keys(working).forEach(function (key) { saveDay(key, working[key]); });
+    var msg = count + ' ligne(s) importée(s)' + (pendingImport.skipped ? ', ' + pendingImport.skipped + ' ignorée(s)' : '') + '.';
+    pendingImport = null;
+    closeConflicts();
+    csvMsg(msg);
     if (currentView === 'home') renderHome();
   }
+  function renderConflicts() {
+    var body = $('csvConflictBody');
+    var html = '';
+    pendingImport.conflicts.forEach(function (c, k) {
+      var label = c.key + ' · Seder ' + (c.i + 1) + ' · ' + (c.field === 'a' ? 'Arrivée' : 'Départ');
+      html += '<div class="csv-row"><span class="csv-row-label">' + esc(label) + '</span>' +
+        '<button type="button" class="csv-choice" data-k="' + k + '" data-new="0" aria-pressed="' + (!c.useNew) + '">Actuel : ' + fmt(c.cur) + '</button>' +
+        '<button type="button" class="csv-choice" data-k="' + k + '" data-new="1" aria-pressed="' + (!!c.useNew) + '">Fichier : ' + fmt(c.nw) + '</button></div>';
+    });
+    body.innerHTML = html;
+    $('csvOverlay').hidden = false;
+  }
+  function closeConflicts() { $('csvOverlay').hidden = true; $('csvConflictBody').innerHTML = ''; }
+  function setAllConflicts(useNew) {
+    if (!pendingImport) return;
+    pendingImport.conflicts.forEach(function (c) { c.useNew = useNew; });
+    renderConflicts();
+  }
+  function importCsv(text) { prepareImport(text); }
+  function bindCollel() {
+    var input = $('inputCollel');
+    input.value = collelName();
+    input.addEventListener('input', function () { lsSet(COLLEL_KEY, input.value.trim() || DEFAULT_COLLEL); renderCollel(); });
+    renderCollel();
+  }
+  function collelName() { return lsGet(COLLEL_KEY, DEFAULT_COLLEL) || DEFAULT_COLLEL; }
+  function renderCollel() { var el = $('lblCollel'); if (el) el.textContent = collelName(); }
   function bindData() {
     $('btnExportCsv').addEventListener('click', exportCsv);
+    $('csvConflictBody').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.csv-choice');
+      if (!b || !pendingImport) return;
+      var c = pendingImport.conflicts[+b.getAttribute('data-k')];
+      c.useNew = b.getAttribute('data-new') === '1';
+      renderConflicts();
+    });
+    $('btnCsvCancel').addEventListener('click', function () { pendingImport = null; closeConflicts(); csvMsg('Import annulé.'); });
+    $('btnCsvKeepAll').addEventListener('click', function () { setAllConflicts(false); });
+    $('btnCsvReplaceAll').addEventListener('click', function () { setAllConflicts(true); });
+    $('btnCsvApply').addEventListener('click', function () { applyImport(undefined); });
+    bindCollel();
     $('btnImportCsv').addEventListener('click', function () { $('fileImportCsv').click(); });
     $('fileImportCsv').addEventListener('change', function (e) {
       var file = e.target.files && e.target.files[0];
