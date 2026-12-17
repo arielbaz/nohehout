@@ -53,6 +53,18 @@ data class MonthStats(
     val pointedSessions: Int
 )
 
+/** Déclencheur automatique : Wi-Fi, boîtier Bluetooth, puce NFC, QR code ou position. */
+data class AutoTrigger(
+    val id: String,
+    val type: String,          // wifi | ble | nfc | qr | geo
+    val value: String = "",    // SSID / adresse MAC / UID NFC / contenu QR
+    val label: String = "",
+    val enabled: Boolean = true,
+    val radius: Int = 30,      // mètres (geo)
+    val lat: Double = 0.0,
+    val lng: Double = 0.0
+)
+
 object DataStore {
     private const val PREFS = "pointage_prefs"
     private const val DAY_PREFIX = "day_"
@@ -97,6 +109,74 @@ object DataStore {
             .putString("calendarLabel", s.calendarLabel)
             .apply()
     }
+
+    // ---------- Automatisation (v1.2) ----------
+
+    fun autoEnabled(): Boolean = prefs.getBoolean("autoEnabled", false)
+
+    fun setAutoEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("autoEnabled", enabled).apply()
+    }
+
+    fun triggers(): List<AutoTrigger> {
+        val raw = prefs.getString("autoTriggers", null) ?: return emptyList()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            val list = ArrayList<AutoTrigger>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optString("id")
+                val type = o.optString("t")
+                if (id.isBlank() || type.isBlank()) continue
+                list.add(
+                    AutoTrigger(
+                        id = id,
+                        type = type,
+                        value = o.optString("v", ""),
+                        label = o.optString("l", ""),
+                        enabled = o.optBoolean("e", true),
+                        radius = o.optInt("r", 30),
+                        lat = o.optDouble("la", 0.0),
+                        lng = o.optDouble("ln", 0.0)
+                    )
+                )
+            }
+            list
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveTriggers(list: List<AutoTrigger>) {
+        val arr = org.json.JSONArray()
+        for (t in list) {
+            arr.put(JSONObject().apply {
+                put("id", t.id)
+                put("t", t.type)
+                put("v", t.value)
+                put("l", t.label)
+                put("e", t.enabled)
+                put("r", t.radius)
+                put("la", t.lat)
+                put("ln", t.lng)
+            })
+        }
+        prefs.edit().putString("autoTriggers", arr.toString()).apply()
+    }
+
+    fun addTrigger(t: AutoTrigger) {
+        val list = triggers().toMutableList()
+        list.add(t)
+        saveTriggers(list)
+    }
+
+    fun updateTrigger(t: AutoTrigger) {
+        saveTriggers(triggers().map { if (it.id == t.id) t else it })
+    }
+
+    fun removeTrigger(id: String) {
+        saveTriggers(triggers().filter { it.id != id })
+    }
+
+    fun newTriggerId(): String = "t" + System.currentTimeMillis().toString(36) + (100..999).random().toString(36)
 
     // ---------- Journées ----------
 
