@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nohehout</string>
+
+    <!-- Commun -->
+    <string name="settings">הגדרות</string>
+    <string name="cancel">ביטול</string>
+    <string name="close">סגירה</string>
+    <string name="delete_all">מחיקת הכל</string>
+    <string name="min_fmt">%d דק׳</string>
+    <string name="days_fmt">%d ימים</string>
+    <string name="hour_fmt">%d ש׳</string>
+    <string name="hour_min_fmt">%1$d ש׳ %2$02d</string>
+    <string name="seder_name">סדר %1$s</string>
+    <string name="seder_header">סדר %1$s · %2$s</string>
+    <string name="chip_seder1">סדר &#x2066;א&#x2069;</string>
+    <string name="chip_seder2">סדר &#x2066;ב&#x2069;</string>
+    <string name="stat_seder1">סדר &#x2066;א&#x2069;</string>
+    <string name="stat_seder2">סדר &#x2066;ב&#x2069;</string>
+    <string name="date_pattern_full">EEEE, d בMMMM</string>
+    <string name="date_pattern_full_year">EEEE, d בMMMM yyyy</string>
+    <string name="date_pattern_dow">EEE</string>
+
+    <!-- Accueil -->
+    <string name="greet_morning">בוקר טוב</string>
+    <string name="greet_afternoon">צהריים טובים</string>
+    <string name="btn_arrive">הגעתי לכולל</string>
+    <string name="btn_fix">תיקון השעה</string>
+    <string name="btn_edit">שינוי</string>
+    <string name="btn_leave">יצאתי מהכולל</string>
+    <string name="hero_late_detail">איחור של %1$d דק׳ · הגעה ב-%2$s · סיום רגיל ב-%3$s</string>
+    <string name="hero_ontime_detail">הגעה ב-%1$s · סיום רגיל ב-%2$s</string>
+    <string name="detail_departed_suffix"> · יציאה ב-%1$s</string>
+    <string name="session_closed">היציאה נרשמה ב-%1$s (סיום רגיל: %2$s)</string>
+    <string name="session_ended">המפגש הסתיים ב-%s</string>
+    <string name="rest_day">לא נספר</string>
+    <string name="rest_day_toast">היום הזה לא נספר (השעות חלות מיום ראשון עד יום חמישי).</string>
+    <string name="hero_rest_detail">לא נספר · השעות חלות מיום ראשון עד יום חמישי</string>
+    <string name="hero_tap_arrive">הקישו על «%1$s»</string>
+    <string name="hero_waiting_detail">%1$s · %2$s · הקישו על «%3$s»</string>
+    <string name="hero_no_arrival">לא דווחה הגעה</string>
+    <string name="month_this">החודש</string>
+    <string name="month_total_sub">איחור מצטבר · %1$s %2$d</string>
+    <string name="last_days">ימים אחרונים</string>
+    <string name="today">היום</string>
+    <string name="yesterday">אתמול</string>
+    <string name="day_present_tap">נוכח · הקישו להזנת השעות</string>
+    <string name="present">נוכח</string>
+    <string name="day_sub_late">%1$s %2$s +%3$d דק׳</string>
+    <string name="day_sub_ok">%1$s %2$s ✓</string>
+    <string name="toast_arrival">ההגעה נרשמה ב-%1$s%2$s</string>
+    <string name="toast_late_suffix"> · איחור של %1$d דק׳</string>
+    <string name="toast_ontime_suffix"> · בזמן</string>
+    <string name="toast_departure">היציאה נרשמה ב-%s</string>
+    <string name="dialog_departure_title">לרשום יציאה?</string>
+    <string name="dialog_departure_msg">יציאה ב-%1$s. הסיום הרגיל של %2$s הוא ב-%3$s.</string>
+    <string name="dialog_departure_yes">כן, יצאתי</string>
+
+    <!-- Récapitulatif du mois -->
+    <string name="recap_title">סיכום</string>
+    <string name="month_total_sub_plain">איחור מצטבר בחודש</string>
+    <string name="month_total_sub_hours">איחור מצטבר · כלומר %s</string>
+    <string name="stat_late_days">ימים עם איחור</string>
+    <string name="month_detail_title">פירוט החודש</string>
+    <string name="month_hint">הקישו על יום כדי להזין או לתקן</string>
+    <string name="btn_add_day">הזנה / עריכת יום</string>
+    <string name="month_empty">אין דיווחים החודש.\nכל הימים נחשבים לנוכחות.</string>
+    <string name="edit_arrival">הגעה</string>
+    <string name="edit_departure">יציאה (אחרת %s)</string>
+    <string name="edit_not_pointed">לא דווח</string>
+    <string name="edit_normal_end">סיום רגיל</string>
+    <string name="chip_ontime">בזמן</string>
+    <string name="chip_early">לפני הזמן</string>
+    <string name="chip_late">+%d דק׳</string>
+    <string name="edit_clear_confirm_title">למחוק את היום הזה?</string>
+    <string name="edit_clear_confirm_msg">שעות ההגעה והיציאה יימחקו. היום ייחשב לנוכחות.</string>
+    <string name="edit_delete">מחיקה</string>
+    <string name="edit_cleared_toast">היום אופס (נוכח לפי ברירת מחדל)</string>
+
+    <!-- Réglages -->
+    <string name="settings_header">הגדרות</string>
+    <string name="seder1_morning">סדר &#x2066;א&#x2069; · בוקר</string>
+    <string name="morning_schedule">שעות הבוקר</string>
+    <string name="start_time">שעת התחלה</string>
+    <string name="end_time">שעת סיום (סגירה רגילה)</string>
+    <string name="seder2_afternoon">סדר &#x2066;ב&#x2069; · צהריים</string>
+    <string name="afternoon_schedule">שעות הצהריים</string>
+    <string name="daily_reminder">תזכורת יומית</string>
+    <string name="morning_notif">התראת בוקר</string>
+    <string name="reminder_desc">בכל בוקר תישלח התראה לאישור שעת ההגעה.</string>
+    <string name="reminder_time">שעת התזכורת</string>
+    <string name="reminder_on_info">בכל בוקר ב-%s תישלח התראה לאישור ההגעה.</string>
+    <string name="reminder_off_info">התזכורת כבויה.</string>
+    <string name="late_counting">ספירת איחורים</string>
+    <string name="tolerance">סבילות</string>
+    <string name="grace_zero_info">כל דקת איחור נספרת (5 דק׳ איחור = 5 דק׳).</string>
+    <string name="grace_info">%d הדקות הראשונות של איחור אינן נספרות.</string>
+    <string name="tolerance_minutes">דקות סבילות</string>
+    <string name="calendar_title">יומן</string>
+    <string name="sync_calendar">סנכרון עם היומן</string>
+    <string name="calendar_desc">כל דיווח יוצר אירוע « Nohehout · %1$s » או « %2$s » ביומן הטלפון. בחרו את חשבון Google שלכם כדי למצוא אותו ב-Google Calendar.</string>
+    <string name="calendar_used">היומן הנבחר</string>
+    <string name="calendar_none">לא נבחר</string>
+    <string name="calendar_fallback">יומן</string>
+    <string name="language_title">שפה</string>
+    <string name="language_label">שפת האפליקציה</string>
+    <string name="language_fr">צרפתית</string>
+    <string name="language_he">עברית</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.1\nימים ללא דיווח נחשבים לנוכחות.</string>
+    <string name="toast_cal_perm_denied">ההרשאה ליומן נדחתה</string>
+    <string name="toast_no_calendar">אין יומן זמין. הוסיפו קודם חשבון Google בהגדרות Android.</string>
+    <string name="dialog_pick_calendar">בחירת יומן</string>
+    <string name="toast_sync_on">הסנכרון הופעל</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">תזכורות דיווח</string>
+    <string name="notif_channel_desc">תזכורת יומית לאישור שעת ההגעה לכולל</string>
+    <string name="notif_reminder_title">Nohehout · %1$s</string>
+    <string name="notif_reminder_text">הגיע הזמן לאשר את ההגעה (%1$s · %2$s).</string>
+    <string name="notif_reminder_big">הגיע הזמן לאשר את ההגעה ל%1$s (%2$s). הקישו על «%3$s» או פתחו את האפליקציה.</string>
+    <string name="notif_action_arrive">הגעתי</string>
+    <string name="notif_confirm_title">Nohehout · דיווח</string>
+    <string name="notif_already">ההגעה כבר נרשמה ב-%s.</string>
+
+    <!-- Calendrier -->
+    <string name="cal_desc_late">הגעה: %1$s · יציאה: %2$s · איחור: %3$d דק׳</string>
+    <string name="cal_desc_ontime">הגעה: %1$s · יציאה: %2$s · בזמן</string>
+</resources>
