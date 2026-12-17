@@ -1005,6 +1005,80 @@
     checkReminder();
   }
 
+  // ---- Sauvegarde CSV : export et import des pointages ----
+  function toMinutes(s) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    var v = (+m[1]) * 60 + (+m[2]);
+    return v >= 0 && v < 1440 ? v : null;
+  }
+  function csvMsg(text) { var el = $('csvMsg'); if (el) el.textContent = text; }
+  function exportCsv() {
+    var rows = ['date;seder;arrivee;depart;retard_min'];
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(DAY_KEY) === 0) keys.push(k.substring(DAY_KEY.length));
+      }
+    } catch (e) {}
+    keys.sort();
+    keys.forEach(function (key) {
+      var day = loadDay(key);
+      [0, 1].forEach(function (i) {
+        var rec = sessionOf(day, i);
+        if (rec.a === null && rec.d === null) return;
+        rows.push([key, i + 1,
+          rec.a === null ? '' : fmt(rec.a),
+          rec.d === null ? '' : fmt(rec.d),
+          rec.l === null ? '' : rec.l].join(';'));
+      });
+    });
+    if (rows.length === 1) { csvMsg('Aucun pointage à exporter.'); return; }
+    var blob = new Blob(['\ufeff' + rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'nohehout-' + dateKey(new Date()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    csvMsg(rows.length - 1 + ' ligne(s) exportée(s).');
+  }
+  function importCsv(text) {
+    var lines = String(text || '').replace(/^\ufeff/, '').split(/\r?\n/);
+    var days = {}, count = 0, skipped = 0;
+    lines.forEach(function (line, idx) {
+      if (!line.trim()) return;
+      var f = line.split(';');
+      if (f.length < 4) f = line.split(',');
+      if (idx === 0 && /^date/i.test(line.trim())) return;
+      var key = (f[0] || '').trim(), seder = (f[1] || '').trim();
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+      var i = seder === '1' ? 0 : seder === '2' ? 1 : -1;
+      var a = toMinutes(f[2]), d = toMinutes(f[3]);
+      if (!m || i < 0 || (a === null && d === null)) { skipped++; return; }
+      if (!days[key]) days[key] = loadDay(key);
+      var l = a === null ? null : lateMinutes(a, startOf(i), settings.graceMinutes);
+      days[key] = withSession(days[key], i, { a: a, d: d, l: l });
+      count++;
+    });
+    Object.keys(days).forEach(function (key) { saveDay(key, days[key]); });
+    csvMsg(count + ' ligne(s) importée(s)' + (skipped ? ', ' + skipped + ' ignorée(s)' : '') + '.');
+    if (currentView === 'home') renderHome();
+  }
+  function bindData() {
+    $('btnExportCsv').addEventListener('click', exportCsv);
+    $('btnImportCsv').addEventListener('click', function () { $('fileImportCsv').click(); });
+    $('fileImportCsv').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () { importCsv(reader.result); e.target.value = ''; };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
   function init() {
     lang = lsGet(LANG_KEY, 'fr') === 'he' ? 'he' : 'fr';
     T = I18N[lang];
@@ -1030,6 +1104,8 @@
         history.replaceState(null, '', location.pathname);
       }
     } catch (e) {}
+
+    bindData();
 
     setInterval(tick, 15000);
     tick();
