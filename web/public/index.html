@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="description" content="Nohehout — pointage des arrivées et départs pour les sedarim (Collel Lev Mordehai). Données enregistrées uniquement sur votre téléphone.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nohehout">
+  <title>Nohehout</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= ACCUEIL ================= -->
+  <main id="viewHome" class="view">
+    <header class="topbar">
+      <div>
+        <div class="greet" id="greet"></div>
+        <h1 class="app-title">Nohehout</h1>
+      </div>
+      <button class="pill-soft" id="btnSettings" type="button"></button>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <div class="hero-top">
+        <div class="chips">
+          <button class="chip" id="chipS1" type="button"></button>
+          <button class="chip" id="chipS2" type="button"></button>
+        </div>
+        <div class="clock" id="liveClock">--:--</div>
+      </div>
+      <div class="hero-date" id="heroDate"></div>
+      <div class="hero-status" id="heroStatus"></div>
+      <div class="hero-detail" id="heroDetail"></div>
+    </section>
+
+    <button class="btn btn-green" id="btnArrive" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+      <span id="btnArriveLabel"></span>
+    </button>
+
+    <div class="row-actions" id="rowActions" hidden>
+      <button class="btn btn-outline" id="btnFix" type="button"></button>
+      <button class="btn btn-red" id="btnLeave" type="button"></button>
+    </div>
+
+    <div class="closed" id="sessionClosed" hidden></div>
+
+    <button class="card month-card" id="cardMonth" type="button">
+      <div class="month-card-left">
+        <div class="label" id="lblMonthThis"></div>
+        <div class="month-total" id="monthTotal">0 min</div>
+        <div class="month-sub" id="monthSub"></div>
+      </div>
+      <div class="chev" aria-hidden="true">›</div>
+    </button>
+
+    <h2 class="section-title" id="lblRecent"></h2>
+    <div id="listRecent" class="recent-list"></div>
+  </main>
+
+  <!-- ================= RÉCAPITULATIF ================= -->
+  <main id="viewMonth" class="view" hidden>
+    <section class="hero hero-month">
+      <div class="hero-top">
+        <button class="circle-btn" id="btnMonthBack" type="button" aria-label="Retour">‹</button>
+        <div class="hero-title" id="lblRecap"></div>
+        <button class="circle-pill" id="btnMonthSettings" type="button"></button>
+      </div>
+      <div class="month-nav">
+        <button class="circle-btn" id="btnPrevMonth" type="button" aria-label="Mois précédent">‹</button>
+        <div class="month-label" id="monthLabel"></div>
+        <button class="circle-btn" id="btnNextMonth" type="button" aria-label="Mois suivant">›</button>
+      </div>
+      <div class="month-big" id="monthBig"></div>
+      <div class="month-big-sub" id="monthBigSub"></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-val" id="statS1"></div><div class="stat-lbl" id="lblStatS1"></div></div>
+        <div class="stat"><div class="stat-val" id="statS2"></div><div class="stat-lbl" id="lblStatS2"></div></div>
+        <div class="stat"><div class="stat-val" id="statLateDays"></div><div class="stat-lbl" id="lblStatLateDays"></div></div>
+      </div>
+    </section>
+
+    <div class="detail-head">
+      <div class="detail-title" id="lblMonthDetail"></div>
+      <div class="detail-hint" id="lblMonthHint"></div>
+    </div>
+    <button class="btn-tonal" id="btnAddDay" type="button"></button>
+    <div id="monthDays" class="month-days"></div>
+    <div id="monthEmpty" class="empty-card" hidden></div>
+    <input type="date" id="datePicker" class="visually-hidden" tabindex="-1" aria-hidden="true">
+  </main>
+
+  <!-- ================= RÉGLAGES ================= -->
+  <main id="viewSettings" class="view" hidden>
+    <header class="topbar">
+      <button class="circle-btn circle-soft" id="btnSettingsBack" type="button" aria-label="Retour">‹</button>
+      <div class="settings-head">
+        <div class="greet" id="lblSettingsHeader"></div>
+        <h1 class="app-title" id="lblSettingsTitle"></h1>
+      </div>
+    </header>
+
+    <div id="settingsBody"></div>
+    <div class="footer" id="settingsFooter"></div>
+    <div id="installWrap" class="install-wrap" hidden>
+      <button class="btn-tonal" id="btnInstall" type="button"></button>
+    </div>
+  </main>
+
+</div>
+
+<!-- ================= DIALOGUE ÉDITION D'UNE JOURNÉE ================= -->
+<div class="overlay" id="editOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h2 class="sheet-title" id="editTitle"></h2>
+    <div class="sheet-body" id="editBody"></div>
+    <div class="sheet-actions">
+      <button class="text-btn neutral" id="btnEditClear" type="button"></button>
+      <button class="text-btn primary" id="btnEditClose" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DIALOGUE HEURE ================= -->
+<div class="overlay overlay-top" id="timeOverlay" hidden>
+  <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="timeTitle">
+    <h2 class="sheet-title" id="timeTitle"></h2>
+    <div class="time-pick">
+      <select id="pickHour" aria-label="Heure"></select>
+      <span class="colon">:</span>
+      <select id="pickMinute" aria-label="Minutes"></select>
+    </div>
+    <div class="sheet-actions">
+      <button class="text-btn neutral" id="btnTimeCancel" type="button"></button>
+      <button class="text-btn primary" id="btnTimeOk" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DIALOGUE CONFIRMATION ================= -->
+<div class="overlay overlay-top" id="confirmOverlay" hidden>
+  <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 class="sheet-title" id="confirmTitle"></h2>
+    <p class="sheet-msg" id="confirmMsg"></p>
+    <div class="sheet-actions">
+      <button class="text-btn neutral" id="btnConfirmNo" type="button"></button>
+      <button class="text-btn primary" id="btnConfirmYes" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
