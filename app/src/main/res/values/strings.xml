@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nohehout</string>
+
+    <!-- Commun -->
+    <string name="settings">Réglages</string>
+    <string name="cancel">Annuler</string>
+    <string name="close">Fermer</string>
+    <string name="delete_all">Tout effacer</string>
+    <string name="min_fmt">%d min</string>
+    <string name="days_fmt">%d j</string>
+    <string name="hour_fmt">%d h</string>
+    <string name="hour_min_fmt">%1$d h %2$02d</string>
+    <string name="seder_name">Seder %1$s</string>
+    <string name="seder_header">SEDER %1$s · %2$s</string>
+    <string name="chip_seder1">SEDER &#x2066;א&#x2069;</string>
+    <string name="chip_seder2">SEDER &#x2066;ב&#x2069;</string>
+    <string name="stat_seder1">Seder &#x2066;א&#x2069;</string>
+    <string name="stat_seder2">Seder &#x2066;ב&#x2069;</string>
+    <string name="date_pattern_full">EEEE d MMMM</string>
+    <string name="date_pattern_full_year">EEEE d MMMM yyyy</string>
+    <string name="date_pattern_dow">EEE</string>
+
+    <!-- Accueil -->
+    <string name="greet_morning">BONJOUR</string>
+    <string name="greet_afternoon">BON APRÈS-MIDI</string>
+    <string name="btn_arrive">Arrivé au Collel</string>
+    <string name="btn_fix">Corriger l\'heure</string>
+    <string name="btn_edit">Modifier</string>
+    <string name="btn_leave">Reparti du Collel</string>
+    <string name="hero_late_detail">%1$d min de retard · arrivée à %2$s · fin normale à %3$s</string>
+    <string name="hero_ontime_detail">Arrivée à %1$s · fin normale à %2$s</string>
+    <string name="detail_departed_suffix"> · parti à %1$s</string>
+    <string name="session_closed">Sortie enregistrée à %1$s (fin normale : %2$s)</string>
+    <string name="session_ended">Séance terminée à %s</string>
+    <string name="rest_day">Ne compte pas</string>
+    <string name="rest_day_toast">Ce jour ne compte pas (les horaires sont du dimanche au jeudi).</string>
+    <string name="hero_rest_detail">Ne compte pas · les horaires sont du dimanche au jeudi</string>
+    <string name="hero_tap_arrive">Touchez « %1$s »</string>
+    <string name="hero_waiting_detail">%1$s · %2$s · touchez « %3$s »</string>
+    <string name="hero_no_arrival">Aucune arrivée pointée</string>
+    <string name="month_this">CE MOIS-CI</string>
+    <string name="month_total_sub">de retard cumulé · %1$s %2$d</string>
+    <string name="last_days">Derniers jours</string>
+    <string name="today">Aujourd\'hui</string>
+    <string name="yesterday">Hier</string>
+    <string name="day_present_tap">Présent · touchez pour saisir vos heures</string>
+    <string name="present">Présent</string>
+    <string name="day_sub_late">%1$s %2$s +%3$d min</string>
+    <string name="day_sub_ok">%1$s %2$s ✓</string>
+    <string name="toast_arrival">Arrivée enregistrée à %1$s%2$s</string>
+    <string name="toast_late_suffix"> · %1$d min de retard</string>
+    <string name="toast_ontime_suffix"> · à l\'heure</string>
+    <string name="toast_departure">Départ enregistré à %s</string>
+    <string name="dialog_departure_title">Enregistrer votre départ ?</string>
+    <string name="dialog_departure_msg">Départ à %1$s. La fin normale de %2$s est à %3$s.</string>
+    <string name="dialog_departure_yes">Oui, je repars</string>
+
+    <!-- Récapitulatif du mois -->
+    <string name="recap_title">Récapitulatif</string>
+    <string name="month_total_sub_plain">de retard cumulé sur le mois</string>
+    <string name="month_total_sub_hours">de retard cumulé · soit %s</string>
+    <string name="stat_late_days">Jours en retard</string>
+    <string name="month_detail_title">Détail du mois</string>
+    <string name="month_hint">Touchez un jour pour saisir ou corriger</string>
+    <string name="btn_add_day">Saisir / modifier une journée</string>
+    <string name="month_empty">Aucun pointage ce mois-ci.\nToutes les journées sont considérées présentes.</string>
+    <string name="edit_arrival">Arrivée</string>
+    <string name="edit_departure">Départ (sinon %s)</string>
+    <string name="edit_not_pointed">Non pointée</string>
+    <string name="edit_normal_end">Fin normale</string>
+    <string name="chip_ontime">à l\'heure</string>
+    <string name="chip_early">avant l\'heure</string>
+    <string name="chip_late">+%d min</string>
+    <string name="edit_clear_confirm_title">Effacer cette journée ?</string>
+    <string name="edit_clear_confirm_msg">Les heures d\'arrivée et de départ seront supprimées. La journée sera considérée présente.</string>
+    <string name="edit_delete">Effacer</string>
+    <string name="edit_cleared_toast">Journée réinitialisée (présent par défaut)</string>
+
+    <!-- Réglages -->
+    <string name="settings_header">CONFIGURATION</string>
+    <string name="seder1_morning">SEDER &#x2066;א&#x2069; · MATIN</string>
+    <string name="morning_schedule">Horaire du matin</string>
+    <string name="start_time">Heure de début</string>
+    <string name="end_time">Heure de fin (clôture normale)</string>
+    <string name="seder2_afternoon">SEDER &#x2066;ב&#x2069; · APRÈS-MIDI</string>
+    <string name="afternoon_schedule">Horaire de l\'après-midi</string>
+    <string name="daily_reminder">RAPPEL QUOTIDIEN</string>
+    <string name="morning_notif">Notification du matin</string>
+    <string name="reminder_desc">Chaque matin, une notification vous rappelle de valider votre heure d\'arrivée.</string>
+    <string name="reminder_time">Heure du rappel</string>
+    <string name="reminder_on_info">Chaque matin à %s, une notification vous rappelle de valider votre arrivée.</string>
+    <string name="reminder_off_info">Rappel désactivé.</string>
+    <string name="late_counting">COMPTAGE DES RETARDS</string>
+    <string name="tolerance">Tolérance</string>
+    <string name="grace_zero_info">Chaque minute de retard est comptée (5 min de retard = 5 min comptées).</string>
+    <string name="grace_info">Les %d premières minutes de retard ne sont pas comptées.</string>
+    <string name="tolerance_minutes">Minutes de tolérance</string>
+    <string name="calendar_title">CALENDRIER</string>
+    <string name="sync_calendar">Synchroniser avec le calendrier</string>
+    <string name="calendar_desc">Chaque pointage crée un événement « Nohehout · %1$s » ou « %2$s » dans le calendrier du téléphone. Choisissez votre compte Google pour le retrouver dans Google Agenda.</string>
+    <string name="calendar_used">Calendrier utilisé</string>
+    <string name="calendar_none">Aucun</string>
+    <string name="calendar_fallback">Calendrier</string>
+    <string name="language_title">LANGUE</string>
+    <string name="language_label">Langue de l\'application</string>
+    <string name="language_fr">Français</string>
+    <string name="language_he">עברית</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.1\nLes journées non saisies sont considérées présentes.</string>
+    <string name="toast_cal_perm_denied">Permission calendrier refusée</string>
+    <string name="toast_no_calendar">Aucun calendrier accessible. Ajoutez d\'abord un compte Google dans les paramètres Android.</string>
+    <string name="dialog_pick_calendar">Choisir le calendrier</string>
+    <string name="toast_sync_on">Synchronisation activée</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Rappels de pointage</string>
+    <string name="notif_channel_desc">Rappel quotidien pour valider l\'heure d\'arrivée au Collel</string>
+    <string name="notif_reminder_title">Nohehout · %1$s</string>
+    <string name="notif_reminder_text">C\'est l\'heure de valider votre arrivée (%1$s · %2$s).</string>
+    <string name="notif_reminder_big">C\'est l\'heure de valider votre arrivée au %1$s (%2$s). Appuyez sur « %3$s » ou ouvrez l\'application.</string>
+    <string name="notif_action_arrive">J\'arrive</string>
+    <string name="notif_confirm_title">Nohehout · Pointage</string>
+    <string name="notif_already">Arrivée déjà pointée à %s.</string>
+
+    <!-- Calendrier -->
+    <string name="cal_desc_late">Arrivée : %1$s · Départ : %2$s · Retard : %3$d min</string>
+    <string name="cal_desc_ontime">Arrivée : %1$s · Départ : %2$s · À l\'heure</string>
+</resources>
