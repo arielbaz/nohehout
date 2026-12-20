@@ -40,7 +40,7 @@
     <string name="hero_waiting_detail">%1$s · %2$s · touchez « %3$s »</string>
     <string name="hero_no_arrival">Aucune arrivée pointée</string>
     <string name="month_this">CE MOIS-CI</string>
-    <string name="month_total_sub">de retard cumulé · %1$s %2$d</string>
+    <string name="month_total_sub">de retard cumulé · %1$s %2$s</string>
     <string name="last_days">Derniers jours</string>
     <string name="today">Aujourd\'hui</string>
     <string name="yesterday">Hier</string>
@@ -106,7 +106,7 @@
     <string name="language_label">Langue de l\'application</string>
     <string name="language_fr">Français</string>
     <string name="language_he">עברית</string>
-    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.2\nLes journées non saisies sont considérées présentes.</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.4\nLes journées non saisies sont considérées présentes.</string>
     <string name="toast_cal_perm_denied">Permission calendrier refusée</string>
     <string name="toast_no_calendar">Aucun calendrier accessible. Ajoutez d\'abord un compte Google dans les paramètres Android.</string>
     <string name="dialog_pick_calendar">Choisir le calendrier</string>
@@ -210,4 +210,15 @@
     <string name="csv_arrival">Arrivée</string>
     <string name="csv_departure">Départ</string>
     <string name="csv_seder">Seder %1$d</string>
+    <!-- Notes & mois hébraïque (v1.4) -->
+    <string name="note_label">NOTE</string>
+    <string name="note_hint">Ajouter une note pour cette journée…</string>
+    <string name="month_total_sub_pointed">de retard cumulé · %d séances pointées</string>
+    <string name="auto_triggers_title">DÉCLENCHEURS</string>
+    <string name="auto_add_title">AJOUTER UN DÉCLENCHEUR</string>
+    <string name="auto_manage">Gérer les déclencheurs</string>
+    <string name="auto_summary_off">Désactivé</string>
+    <string name="auto_summary_on">Activé · %d déclencheur(s)</string>
+    <string name="auto_camera_needed">Autorisez la caméra pour scanner un QR code.</string>
+    <string name="auto_recorded_toast">Pointage enregistré</string>
 </resources>

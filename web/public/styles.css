@@ -262,3 +262,11 @@ html[dir="rtl"] .switch input:checked + .slider::before { transform: translateX(
 .csv-choice { border: 1px solid currentColor; background: transparent; border-radius: 999px; padding: 6px 12px; color: inherit; font: inherit; }
 .csv-choice[aria-pressed="true"] { background: currentColor; }
 .csv-choice[aria-pressed="true"] span { color: #fff; }
+
+.apk-link {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+}

@@ -2,12 +2,15 @@ package com.aleph.pointage
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
-import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.TimePicker
@@ -15,31 +18,26 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 
 class MonthActivity : AppCompatActivity() {
 
-    private var year: Int = 0
-    private var month: Int = 0
+    private lateinit var anchor: HebrewMonth
 
     private lateinit var tvMonthLabel: TextView
+    private lateinit var tvMonthRange: TextView
     private lateinit var tvMonthBig: TextView
     private lateinit var tvMonthBigSub: TextView
     private lateinit var tvStatS1: TextView
     private lateinit var tvStatS2: TextView
     private lateinit var tvStatLateDays: TextView
-    private lateinit var rvDays: RecyclerView
+    private lateinit var weekHeader: LinearLayout
+    private lateinit var grid: LinearLayout
     private lateinit var tvEmpty: TextView
 
     private var editDialog: AlertDialog? = null
-
-    private val adapter = DayAdapter { date -> showEditDialog(date) }
 
     companion object {
         /** Date ISO (yyyy-MM-dd) d'une journée à ouvrir directement en édition. */
@@ -55,22 +53,18 @@ class MonthActivity : AppCompatActivity() {
 
         val initialDate = intent.getStringExtra(EXTRA_DATE)
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        val now = YearMonth.from(initialDate ?: LocalDate.now())
-        year = now.year
-        month = now.monthValue
+        anchor = HebrewDates.monthContaining(initialDate ?: LocalDate.now())
 
         tvMonthLabel = findViewById(R.id.tvMonthLabel)
+        tvMonthRange = findViewById(R.id.tvMonthRange)
         tvMonthBig = findViewById(R.id.tvMonthBig)
         tvMonthBigSub = findViewById(R.id.tvMonthBigSub)
         tvStatS1 = findViewById(R.id.tvStatS1)
         tvStatS2 = findViewById(R.id.tvStatS2)
         tvStatLateDays = findViewById(R.id.tvStatLateDays)
-        rvDays = findViewById(R.id.rvDays)
+        weekHeader = findViewById(R.id.weekHeader)
+        grid = findViewById(R.id.layoutCalendarGrid)
         tvEmpty = findViewById(R.id.tvEmpty)
-
-        rvDays.layoutManager = LinearLayoutManager(this)
-        rvDays.adapter = adapter
-        rvDays.itemAnimator = null
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnMonthSettings).setOnClickListener {
@@ -82,26 +76,21 @@ class MonthActivity : AppCompatActivity() {
 
         refresh()
 
-        // Ouverture directe d'une journée (ex. : depuis « Derniers jours » de l'accueil)
         if (initialDate != null) {
-            rvDays.post { showEditDialog(initialDate) }
+            grid.post { showEditDialog(initialDate) }
         }
     }
 
-    /** Permet de choisir n'importe quelle date (mois précédents compris) puis de saisir ses heures. */
+    /** Choisir n'importe quelle date (mois précédents compris) puis saisir ses heures. */
     private fun pickDateToEdit() {
         val today = LocalDate.now()
-        val initial = if (today.year == year && today.monthValue == month) today
-        else LocalDate.of(year, month, 1)
+        val initial = if (anchor.contains(today)) today else anchor.start
         DatePickerDialog(
             this,
             { _, y, m, d ->
                 val date = LocalDate.of(y, m + 1, d)
-                if (date.year != year || date.monthValue != month) {
-                    year = date.year
-                    month = date.monthValue
-                    refresh()
-                }
+                anchor = HebrewDates.monthContaining(date)
+                refresh()
                 showEditDialog(date)
             },
             initial.year,
@@ -116,50 +105,166 @@ class MonthActivity : AppCompatActivity() {
     }
 
     private fun shiftMonth(delta: Int) {
-        val ym = YearMonth.of(year, month).plusMonths(delta.toLong())
-        year = ym.year
-        month = ym.monthValue
+        anchor = HebrewDates.shift(anchor, delta)
         refresh()
     }
 
     private fun refresh() {
         val locale = locale()
-        val ym = YearMonth.of(year, month)
+        val month = anchor
         val settings = DataStore.settings()
-        val stats = DataStore.monthStats(year, month)
+        val stats = DataStore.hebrewMonthStats(month)
 
-        val monthName = ym.month.getDisplayName(TextStyle.FULL, locale)
-        tvMonthLabel.text = "${monthName.replaceFirstChar { it.uppercase(locale) }} $year".uppercase(locale)
-
+        tvMonthLabel.text = HebrewDates.label(this, month)
+        tvMonthRange.text = HebrewDates.gregorianRange(month, locale)
         tvMonthBig.text = getString(R.string.min_fmt, stats.total)
-        tvMonthBigSub.text = if (stats.total >= 60) {
-            getString(R.string.month_total_sub_hours, DataStore.formatDuration(this, stats.total))
-        } else {
-            getString(R.string.month_total_sub_plain)
-        }
+        tvMonthBigSub.text = getString(R.string.month_total_sub_pointed, stats.pointedSessions)
         tvStatS1.text = getString(R.string.min_fmt, stats.s1Total)
         tvStatS2.text = getString(R.string.min_fmt, stats.s2Total)
         tvStatLateDays.text = getString(R.string.days_fmt, stats.lateDays)
 
+        buildWeekHeader(locale)
+        buildGrid(month, settings, locale)
+        tvEmpty.visibility = if (stats.pointedSessions == 0) View.VISIBLE else View.GONE
+    }
+
+    private fun buildWeekHeader(locale: java.util.Locale) {
+        weekHeader.removeAllViews()
+        val hebrew = locale.language == "he" || locale.language == "iw"
+        val labels = if (hebrew) {
+            listOf("א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳")
+        } else {
+            listOf("D", "L", "M", "M", "J", "V", "S")
+        }
+        for (label in labels) {
+            weekHeader.addView(TextView(this).apply {
+                text = label
+                gravity = Gravity.CENTER
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                textSize = 11f
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+        }
+    }
+
+    /** Grille compacte : tout le mois hébraïque visible d'un coup (1 → 29/30). */
+    private fun buildGrid(month: HebrewMonth, settings: AppSettings, locale: java.util.Locale) {
+        grid.removeAllViews()
         val today = LocalDate.now()
-        val days = DataStore.monthDays(year, month)
-        val length = ym.lengthOfMonth()
-        val items = (1..length).map { d ->
-            val date = LocalDate.of(year, month, d)
-            MonthDayItem(
-                date = date,
-                record = days[d] ?: DayRecord(),
-                settings = settings,
-                isToday = today.year == year && today.monthValue == month && today.dayOfMonth == d
+        val days = DataStore.monthDays(month.start, month.end)
+        val firstDow = month.start.dayOfWeek.value % 7 // dimanche = 0
+        var week = 0
+        while (week * 7 < days.size + firstDow) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                if (week > 0) setPadding(0, dp(4), 0, 0)
+            }
+            for (col in 0..6) {
+                val positionInMonth = week * 7 + col - firstDow
+                if (positionInMonth < 0 || positionInMonth >= days.size) {
+                    row.addView(View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f)
+                    })
+                } else {
+                    val (date, record) = days[positionInMonth]
+                    row.addView(buildDayCell(date, positionInMonth + 1, record, settings, locale, today))
+                }
+            }
+            grid.addView(row)
+            week++
+        }
+    }
+
+    private fun buildDayCell(
+        date: LocalDate,
+        hebrewDay: Int,
+        record: DayRecord,
+        settings: AppSettings,
+        locale: java.util.Locale,
+        today: LocalDate
+    ): View {
+        val schoolDay = DataStore.isSchoolDay(date)
+        val total = if (schoolDay) record.lateTotal() else 0
+        val isToday = date == today
+
+        val bg = when {
+            isToday -> R.drawable.bg_cell_today
+            !schoolDay -> R.drawable.bg_cell_rest
+            total > 0 -> R.drawable.bg_cell_late
+            record.isPointed() -> R.drawable.bg_cell_ok
+            else -> R.drawable.bg_cell_none
+        }
+
+        val frame = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                marginStart = dp(2)
+                marginEnd = dp(2)
+            }
+            setBackgroundResource(bg)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showEditDialog(date) }
+        }
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT
             )
         }
-        adapter.submit(items)
-        tvEmpty.visibility = if (stats.pointedSessions == 0) View.VISIBLE else View.GONE
-        if (today.year == year && today.monthValue == month) {
-            rvDays.scrollToPosition((today.dayOfMonth - 2).coerceAtLeast(0))
-        } else {
-            rvDays.scrollToPosition(0)
+
+        content.addView(TextView(this).apply {
+            text = HebrewDates.dayLabel(hebrewDay, locale)
+            gravity = Gravity.CENTER
+            textSize = 13f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    if (!schoolDay) R.color.text_secondary else R.color.primary_dark
+                )
+            )
+        })
+
+        val status = TextView(this).apply {
+            gravity = Gravity.CENTER
+            textSize = 8f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            when {
+                !schoolDay -> {
+                    text = "–"
+                    setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                }
+                total > 0 -> {
+                    text = "-$total"
+                    setTextColor(ContextCompat.getColor(context, R.color.warning))
+                }
+                else -> {
+                    text = "✓"
+                    setTextColor(ContextCompat.getColor(context, R.color.success))
+                }
+            }
         }
+        content.addView(status)
+        frame.addView(content)
+
+        if (record.note.isNotBlank()) {
+            frame.addView(View(this).apply {
+                setBackgroundResource(R.drawable.bg_note_dot)
+                layoutParams = android.widget.FrameLayout.LayoutParams(dp(6), dp(6), Gravity.TOP or Gravity.END).apply {
+                    topMargin = dp(5)
+                    marginEnd = dp(5)
+                }
+            })
+        }
+        return frame
     }
 
     // ---------- Édition d'une journée ----------
@@ -172,19 +277,21 @@ class MonthActivity : AppCompatActivity() {
         val locale = locale()
         val fullFormat = DateTimeFormatter.ofPattern(getString(R.string.date_pattern_full_year), locale)
         val schoolDay = DataStore.isSchoolDay(date)
+        val hebrewDay = HebrewDates.monthContaining(date).let {
+            java.time.temporal.ChronoUnit.DAYS.between(it.start, date).toInt() + 1
+        }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(4), dp(22), dp(4))
         }
 
         if (!schoolDay) {
-            val note = TextView(this).apply {
+            container.addView(TextView(this).apply {
                 text = getString(R.string.hero_rest_detail)
                 setTextColor(ContextCompat.getColor(context, R.color.warning))
                 textSize = 12f
                 setPadding(0, dp(6), 0, dp(2))
-            }
-            container.addView(note)
+            })
         }
 
         for (i in 0..1) {
@@ -192,7 +299,7 @@ class MonthActivity : AppCompatActivity() {
             val start = s.startOf(i)
             val end = s.endOf(i)
 
-            val header = TextView(this).apply {
+            container.addView(TextView(this).apply {
                 text = getString(
                     R.string.seder_header,
                     DataStore.sederLetter(i),
@@ -203,8 +310,7 @@ class MonthActivity : AppCompatActivity() {
                 letterSpacing = 0.08f
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 setPadding(0, dp(14), 0, dp(4))
-            }
-            container.addView(header)
+            })
 
             container.addView(
                 buildEditRow(
@@ -246,8 +352,43 @@ class MonthActivity : AppCompatActivity() {
             }
         }
 
+        // Note libre pour la journée (visible aussi dans la grille du mois).
+        container.addView(TextView(this).apply {
+            text = getString(R.string.note_label)
+            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+            textSize = 11f
+            letterSpacing = 0.08f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setPadding(0, dp(16), 0, dp(5))
+        })
+        val noteInput = EditText(this).apply {
+            setText(day.note)
+            hint = getString(R.string.note_hint)
+            textSize = 14f
+            minLines = 2
+            maxLines = 5
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            setHintTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+            setBackgroundResource(R.drawable.bg_note_field)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    DataStore.saveNote(date, s?.toString() ?: "")
+                }
+            })
+        }
+        container.addView(noteInput)
+
         editDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(date.format(fullFormat).replaceFirstChar { it.uppercase(locale) })
+            .setTitle(
+                date.format(fullFormat).replaceFirstChar { it.uppercase(locale) } +
+                    " · " + HebrewDates.dayLabel(hebrewDay, locale)
+            )
             .setView(container)
             .setPositiveButton(R.string.close, null)
             .setNeutralButton(R.string.delete_all) { _, _ ->
@@ -420,7 +561,7 @@ class MonthActivity : AppCompatActivity() {
         val rec = day.session(index)
         CalendarSync.deleteEvent(this, rec.eventId)
         day = day.withSession(index, SessionRecord())
-        if (!day.isPointed()) DataStore.clearDay(date) else DataStore.saveDay(date, day)
+        if (!day.isPointed() && day.note.isBlank()) DataStore.clearDay(date) else DataStore.saveDay(date, day)
         afterChange(date)
     }
 }

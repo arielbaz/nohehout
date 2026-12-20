@@ -4,13 +4,13 @@ import java.time.LocalDate
 
 /**
  * Export et import CSV des pointages (séparateur « ; », encodage UTF-8 avec BOM).
- * Colonnes : date ; seder (1 ou 2) ; arrivée HH:MM ; départ HH:MM ; retard en minutes.
+ * Colonnes : date ; seder (1 ou 2) ; arrivée HH:MM ; départ HH:MM ; retard en minutes ; note.
  * Règles d'import : une case vide est remplie sans rien demander ; un conflit
  * (heure déjà saisie, différente du fichier) est tranché par l'utilisateur.
  */
 object CsvBackup {
 
-    class Row(val date: LocalDate, val index: Int, val arrival: Int?, val departure: Int?)
+    class Row(val date: LocalDate, val index: Int, val arrival: Int?, val departure: Int?, val note: String = "")
 
     class Conflict(val date: LocalDate, val index: Int, val field: String, val current: Int, val incoming: Int) {
         /** false = garder la valeur actuelle (par défaut), true = prendre celle du fichier. */
@@ -19,7 +19,7 @@ object CsvBackup {
 
     class Plan(val rows: List<Row>, val skipped: Int, val conflicts: List<Conflict>)
 
-    private const val HEADER = "date;seder;arrivee;depart;retard_min"
+    private const val HEADER = "date;seder;arrivee;depart;retard_min;note"
 
     /** Texte CSV et nombre de lignes exportées. */
     fun export(): Pair<String, Int> {
@@ -32,7 +32,8 @@ object CsvBackup {
                 sb.append(date).append(';').append(i + 1).append(';')
                     .append(r.arrival?.let { DataStore.formatTime(it) } ?: "").append(';')
                     .append(r.departure?.let { DataStore.formatTime(it) } ?: "").append(';')
-                    .append(r.late ?: "").append('\n')
+                    .append(r.late ?: "").append(';')
+                    .append(day.note.replace(';', ',').replace('\n', ' ')).append('\n')
                 count++
             }
         }
@@ -56,10 +57,11 @@ object CsvBackup {
             val index = when (f.getOrElse(1) { "" }.trim()) { "1" -> 0; "2" -> 1; else -> -1 }
             val a = parseTime(f.getOrElse(2) { "" })
             val d = parseTime(f.getOrElse(3) { "" })
+            val note = f.getOrElse(5) { "" }.trim()
             if (date == null || index < 0 || (a == null && d == null)) {
                 skipped++
             } else {
-                rows.add(Row(date, index, a, d))
+                rows.add(Row(date, index, a, d, note))
             }
         }
         return rows to skipped
@@ -102,7 +104,8 @@ object CsvBackup {
             val arrival = takeNew(row, "a", rec.arrival, row.arrival)
             val departure = takeNew(row, "d", rec.departure, row.departure)
             val late = arrival?.let { DataStore.lateMinutes(it, settings.startOf(row.index), settings.graceMinutes) }
-            working[row.date] = day.withSession(row.index, rec.copy(arrival = arrival, departure = departure, late = late))
+            val note = if (row.note.isNotBlank()) row.note else day.note
+            working[row.date] = day.withSession(row.index, rec.copy(arrival = arrival, departure = departure, late = late)).withNote(note)
         }
         working.forEach { (date, day) -> DataStore.saveDay(date, day) }
         return plan.rows.size

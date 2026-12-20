@@ -9,5 +9,6 @@ class BootReceiver : BroadcastReceiver() {
         DataStore.init(context)
         Notifications.ensureChannel(context)
         Notifications.scheduleReminder(context, DataStore.settings())
+        AutoMonitorService.sync(context)
     }
 }

@@ -154,6 +154,9 @@ class SettingsActivity : AppCompatActivity() {
             exportLauncher.launch("nohehout-" + LocalDate.now() + ".csv")
         }
         findViewById<View>(R.id.rowImport).setOnClickListener { importLauncher.launch(arrayOf("*/*")) }
+        findViewById<View>(R.id.rowAuto).setOnClickListener {
+            startActivity(android.content.Intent(this, AutomationActivity::class.java))
+        }
         findViewById<View>(R.id.rowCalendar).setOnClickListener {
             if (CalendarSync.hasPermission(this)) {
                 showCalendarPicker()
@@ -167,6 +170,11 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnGraceMinus).setOnClickListener { changeGrace(-1) }
         findViewById<View>(R.id.btnGracePlus).setOnClickListener { changeGrace(1) }
 
+        render()
+    }
+
+    override fun onResume() {
+        super.onResume()
         render()
     }
 
@@ -310,6 +318,10 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             getString(R.string.calendar_none)
         }
+        val autoOn = DataStore.autoEnabled()
+        val triggerCount = DataStore.triggers().count { it.enabled }
+        findViewById<TextView>(R.id.tvAutoSummary).text =
+            if (autoOn) getString(R.string.auto_summary_on, triggerCount) else getString(R.string.auto_summary_off)
         val lang = DataStore.savedLanguage(this)
         tvLangFrCheck.visibility = if (lang == "fr") View.VISIBLE else View.INVISIBLE
         tvLangHeCheck.visibility = if (lang == "he") View.VISIBLE else View.INVISIBLE

@@ -1,10 +1,15 @@
 package com.aleph.pointage
 
 import android.Manifest
+import android.app.PendingIntent
 import android.app.TimePickerDialog
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.nfc.NfcAdapter
+import android.nfc.Tag
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -23,9 +28,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 
 class MainActivity : AppCompatActivity() {
 
@@ -62,6 +65,24 @@ class MainActivity : AppCompatActivity() {
 
     private val notifPermLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private val qrLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            val content = res.data?.getStringExtra(QrScanActivity.EXTRA_CONTENT)
+            if (res.resultCode == RESULT_OK && !content.isNullOrBlank()) {
+                val action = AutoEngine.handleScan(this, "qr", content, true)
+                toastAutoAction(action, "qr")
+                refresh()
+            }
+        }
+
+    private var nfcAdapter: NfcAdapter? = null
+
+    private val recordedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            refresh()
+        }
+    }
 
     private fun locale() = DataStore.uiLocale(this)
 
@@ -107,6 +128,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<TextView>(R.id.btnQr).setOnClickListener {
+            qrLauncher.launch(Intent(this, QrScanActivity::class.java))
+        }
+
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this)
+        handleNfcIntent(intent)
     }
 
     override fun onResume() {
@@ -117,11 +144,68 @@ class MainActivity : AppCompatActivity() {
         refresh()
         handler.removeCallbacks(ticker)
         handler.post(ticker)
+        runCatching {
+            ContextCompat.registerReceiver(
+                this, recordedReceiver, IntentFilter(AutoEngine.ACTION_RECORDED),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        }
+        enableNfcDispatch(true)
     }
 
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(ticker)
+        runCatching { unregisterReceiver(recordedReceiver) }
+        enableNfcDispatch(false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNfcIntent(intent)
+    }
+
+    private fun enableNfcDispatch(enable: Boolean) {
+        val adapter = nfcAdapter ?: return
+        if (enable) {
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            val pi = PendingIntent.getActivity(
+                this, 0,
+                Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                flags
+            )
+            runCatching { adapter.enableForegroundDispatch(this, pi, null, null) }
+        } else {
+            runCatching { adapter.disableForegroundDispatch(this) }
+        }
+    }
+
+    private fun handleNfcIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.action != NfcAdapter.ACTION_TECH_DISCOVERED &&
+            intent.action != NfcAdapter.ACTION_TAG_DISCOVERED &&
+            intent.action != NfcAdapter.ACTION_NDEF_DISCOVERED
+        ) return
+        val tag: Tag = if (Build.VERSION.SDK_INT >= 33) {
+            intent.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java) ?: return
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra(NfcAdapter.EXTRA_TAG) ?: return
+        }
+        val uid = tag.id.joinToString("") { "%02X".format(it) }
+        val action = AutoEngine.handleScan(this, "nfc", uid, true)
+        toastAutoAction(action, "nfc")
+        refresh()
+    }
+
+    private fun toastAutoAction(action: AutoAction, type: String) {
+        val text = when (action) {
+            AutoAction.ARRIVED, AutoAction.DEPARTED -> getString(R.string.auto_recorded_toast)
+            AutoAction.UNKNOWN -> getString(R.string.auto_toast_unknown, AutoEngine.sourceLabel(this, type))
+            AutoAction.NONE -> getString(R.string.auto_no_action, AutoEngine.sourceLabel(this, type))
+        }
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
     }
 
     private fun askNotificationPermission() {
@@ -251,12 +335,16 @@ class MainActivity : AppCompatActivity() {
             tvSessionClosed.visibility = View.GONE
         }
 
-        // Résumé du mois en cours (dimanche → jeudi uniquement)
-        val ym = YearMonth.now()
-        val stats = DataStore.monthStats(ym.year, ym.monthValue)
+        // Résumé du mois hébraïque en cours (du 1er au 29/30, dimanche → jeudi)
+        val hebrewMonth = HebrewDates.currentMonth()
+        val stats = DataStore.hebrewMonthStats(hebrewMonth)
         tvMonthTotal.text = DataStore.formatDuration(this, stats.total)
-        val monthName = ym.month.getDisplayName(TextStyle.FULL, locale).lowercase(locale)
-        tvMonthSub.text = getString(R.string.month_total_sub, monthName, ym.year)
+        val monthName = HebrewDates.monthName(hebrewMonth, locale).lowercase(locale)
+        tvMonthSub.text = getString(
+            R.string.month_total_sub,
+            monthName,
+            HebrewDates.yearLabel(hebrewMonth.year, locale)
+        )
 
         bindRecentDays(today, settings)
     }
@@ -301,14 +389,14 @@ class MainActivity : AppCompatActivity() {
                 lateView.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
                 lateView.setBackgroundResource(R.drawable.bg_pill_neutral)
             } else if (!rec.isPointed()) {
-                sub.text = getString(R.string.day_present_tap)
+                sub.text = (if (rec.note.isNotBlank()) "✎ " else "") + getString(R.string.day_present_tap)
                 pills.visibility = View.GONE
                 lateView.visibility = View.VISIBLE
                 lateView.text = "✓"
                 lateView.setTextColor(ContextCompat.getColor(this, R.color.success))
                 lateView.setBackgroundResource(R.drawable.bg_pill_success)
             } else {
-                sub.text = daySubtitle(rec)
+                sub.text = (if (rec.note.isNotBlank()) "✎ " else "") + daySubtitle(rec)
                 pills.visibility = View.VISIBLE
                 lateView.visibility = View.GONE
                 // Deux bulles : Seder א (ambre) et Seder ב (rose), avec les minutes de retard de chacun.

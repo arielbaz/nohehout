@@ -19,11 +19,14 @@ data class SessionRecord(
 
 data class DayRecord(
     val s1: SessionRecord = SessionRecord(),
-    val s2: SessionRecord = SessionRecord()
+    val s2: SessionRecord = SessionRecord(),
+    val note: String = ""
 ) {
     fun session(index: Int): SessionRecord = if (index == 0) s1 else s2
     fun withSession(index: Int, value: SessionRecord): DayRecord =
         if (index == 0) copy(s1 = value) else copy(s2 = value)
+
+    fun withNote(value: String): DayRecord = copy(note = value)
 
     fun isPointed(): Boolean = s1.arrival != null || s2.arrival != null
     fun lateTotal(): Int = (s1.late ?: 0) + (s2.late ?: 0)
@@ -225,7 +228,11 @@ object DataStore {
         val raw = prefs.getString(DAY_PREFIX + date.toString(), null) ?: return DayRecord()
         return runCatching {
             val o = JSONObject(raw)
-            DayRecord(readSession(o.optJSONObject("s1")), readSession(o.optJSONObject("s2")))
+            DayRecord(
+                readSession(o.optJSONObject("s1")),
+                readSession(o.optJSONObject("s2")),
+                o.optString("n", "")
+            )
         }.getOrDefault(DayRecord())
     }
 
@@ -233,32 +240,45 @@ object DataStore {
         val o = JSONObject()
         o.put("s1", sessionJson(record.s1))
         o.put("s2", sessionJson(record.s2))
+        if (record.note.isNotBlank()) o.put("n", record.note) else o.put("n", "")
         prefs.edit().putString(DAY_PREFIX + date.toString(), o.toString()).apply()
+    }
+
+    fun saveNote(date: LocalDate, note: String) {
+        val current = loadDay(date)
+        val updated = current.withNote(note.trim())
+        if (!updated.isPointed() && updated.note.isBlank() &&
+            updated.s1.departure == null && updated.s2.departure == null
+        ) {
+            clearDay(date)
+        } else {
+            saveDay(date, updated)
+        }
     }
 
     fun clearDay(date: LocalDate) {
         prefs.edit().remove(DAY_PREFIX + date.toString()).apply()
     }
 
-    fun monthDays(year: Int, month: Int): Map<Int, DayRecord> {
-        val length = YearMonth.of(year, month).lengthOfMonth()
-        val result = LinkedHashMap<Int, DayRecord>()
-        for (day in 1..length) {
-            result[day] = loadDay(LocalDate.of(year, month, day))
+    /** Jours d'une plage inclusive (mois hébraïque : du 1er au 29/30). */
+    fun monthDays(start: LocalDate, end: LocalDate): List<Pair<LocalDate, DayRecord>> {
+        val result = ArrayList<Pair<LocalDate, DayRecord>>()
+        var d = start
+        while (!d.isAfter(end)) {
+            result.add(d to loadDay(d))
+            d = d.plusDays(1)
         }
         return result
     }
 
     /** Totalise uniquement les jours qui comptent (dimanche à jeudi). */
-    fun monthStats(year: Int, month: Int): MonthStats {
+    fun monthStats(start: LocalDate, end: LocalDate): MonthStats {
         var total = 0
         var s1 = 0
         var s2 = 0
         var lateDays = 0
         var pointed = 0
-        val days = monthDays(year, month)
-        for ((dayNumber, rec) in days) {
-            val date = LocalDate.of(year, month, dayNumber)
+        for ((date, rec) in monthDays(start, end)) {
             if (!isSchoolDay(date)) continue
             val l1 = if (rec.s1.arrival != null) rec.s1.late ?: 0 else 0
             val l2 = if (rec.s2.arrival != null) rec.s2.late ?: 0 else 0
@@ -271,6 +291,8 @@ object DataStore {
         }
         return MonthStats(total, s1, s2, lateDays, pointed)
     }
+
+    fun hebrewMonthStats(month: HebrewMonth): MonthStats = monthStats(month.start, month.end)
 
     // ---------- Horaires & jours ----------
 

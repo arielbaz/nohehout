@@ -16,5 +16,7 @@ class App : Application() {
         }
         Notifications.ensureChannel(this)
         Notifications.scheduleReminder(this, DataStore.settings())
+        // Redémarre la surveillance automatique si elle était activée.
+        AutoMonitorService.sync(this)
     }
 }
