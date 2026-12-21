@@ -47,6 +47,7 @@ Chaque pointage crée ou met à jour un événement **« Nohehout · Seder א »
 - Données : SharedPreferences (`pointage_prefs`), aucun serveur.
 - Localisation : `res/values/strings.xml` (français) et `res/values-he/strings.xml` + `res/values-iw/strings.xml` (hébreu — `iw` est le code historique qu'Android utilise pour résoudre les ressources ; garder les deux fichiers identiques).
 - Compilation : `./gradlew assembleRelease` (Gradle 8.14.3, AGP 8.11.1, JDK 17). Le SDK Android doit être indiqué dans `local.properties` (`sdk.dir=...`).
+- Signature : la clé n'est jamais dans Git. Copier `keystore.properties.example` en `keystore.properties` (ignoré par Git) et le remplir, ou passer `NOHEHOUT_KEYSTORE`, `NOHEHOUT_STORE_PASSWORD`, `NOHEHOUT_KEY_ALIAS`, `NOHEHOUT_KEY_PASSWORD`. Sans clé, `assembleRelease` produit un APK non signé.
 
 ## Historique
 

@@ -10,3 +10,8 @@ captures/
 *.apk
 node_modules/
 .wrangler/
+
+# Clés de signature : jamais dans Git
+*.keystore
+*.jks
+keystore.properties
