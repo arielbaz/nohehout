@@ -100,7 +100,9 @@
     <string name="tolerance_minutes">דקות סבילות</string>
     <string name="calendar_title">יומן</string>
     <string name="sync_calendar">סנכרון עם היומן</string>
-    <string name="calendar_desc">כל דיווח יוצר אירוע « Nohehout · %1$s · י״ג טבת תשפ״ז » (כולל התאריך העברי) ביומן הטלפון. בחרו את חשבון Google שלכם כדי למצוא אותו ב-Google Calendar.</string>
+    <string name="calendar_desc">כל דיווח יוצר אירוע « Nohehout · %1$s » (עם התאריך העברי אם האפשרות למטה פעילה) ביומן הטלפון. בחרו את חשבון Google שלכם כדי למצוא אותו ב-Google Calendar.</string>
+    <string name="hebrew_calendar_label">לוח עברי</string>
+    <string name="hebrew_calendar_desc">מציג תאריכים עבריים במסך הבית, בסיכום החודשי ובחלון העריכה, ומוסיף אותם לאירועים ביומן הטלפון. כבו כדי להשתמש בלוח הגריגוריאני.</string>
     <string name="calendar_used">היומן הנבחר</string>
     <string name="calendar_none">לא נבחר</string>
     <string name="calendar_fallback">יומן</string>
@@ -108,7 +110,7 @@
     <string name="language_label">שפת האפליקציה</string>
     <string name="language_fr">צרפתית</string>
     <string name="language_he">עברית</string>
-    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.5\nימים ללא דיווח נחשבים לנוכחות.</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.6\nימים ללא דיווח נחשבים לנוכחות.</string>
     <string name="toast_cal_perm_denied">ההרשאה ליומן נדחתה</string>
     <string name="toast_no_calendar">אין יומן זמין. הוסיפו קודם חשבון Google בהגדרות Android.</string>
     <string name="dialog_pick_calendar">בחירת יומן</string>
@@ -126,6 +128,7 @@
 
     <!-- Calendrier -->
     <string name="cal_title">Nohehout · %1$s · %2$s</string>
+    <string name="cal_title_plain">Nohehout · %1$s</string>
     <string name="cal_desc_date">תאריך עברי: %s</string>
     <string name="cal_desc_late">הגעה: %1$s · יציאה: %2$s · איחור: %3$d דק׳</string>
     <string name="cal_desc_ontime">הגעה: %1$s · יציאה: %2$s · בזמן</string>

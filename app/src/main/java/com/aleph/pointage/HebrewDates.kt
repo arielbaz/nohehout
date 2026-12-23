@@ -149,6 +149,27 @@ object HebrewDates {
 
     fun hebrewMonthName(month: HebrewMonth): String = monthName(month, java.util.Locale("he", "IL"))
 
+    /** Bornes grégoriennes d'un mois grégorien : « 1 déc. – 31 déc. 2026 ». */
+    fun gregorianMonthRange(ym: java.time.YearMonth, locale: java.util.Locale): String {
+        val start = ym.atDay(1)
+        val end = ym.atEndOfMonth()
+        val fmt = DateTimeFormatter.ofPattern("d MMM", locale)
+        val fmtYear = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
+        return "${start.format(fmt)} – ${end.format(fmtYear)}"
+    }
+
+    /** Titre d'un mois grégorien : « Décembre 2026 » / « דצמבר 2026 ». */
+    fun gregorianMonthTitle(ym: java.time.YearMonth, locale: java.util.Locale): String {
+        val fmt = DateTimeFormatter.ofPattern("MMMM yyyy", locale)
+        return ym.atDay(1).format(fmt).replaceFirstChar { it.uppercase(locale) }
+    }
+
+    /** Nom d'un mois grégorien dans la langue de l'application, ex. « décembre » / « דצמבר ». */
+    fun gregorianMonthName(ym: java.time.YearMonth, locale: java.util.Locale): String {
+        val fmt = DateTimeFormatter.ofPattern("MMMM", locale)
+        return ym.atDay(1).format(fmt).lowercase(locale)
+    }
+
     /** Date hébraïque complète d'un jour : « 13 Tévèt 5787 » ou « י״ג טבת תשפ״ז ». */
     fun fullLabel(date: LocalDate, locale: java.util.Locale): String {
         val m = monthContaining(date)

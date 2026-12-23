@@ -100,7 +100,9 @@
     <string name="tolerance_minutes">Minutes de tolérance</string>
     <string name="calendar_title">CALENDRIER</string>
     <string name="sync_calendar">Synchroniser avec le calendrier</string>
-    <string name="calendar_desc">Chaque pointage crée un événement « Nohehout · %1$s · 13 Tévèt 5787 » (date hébraïque incluse) dans le calendrier du téléphone. Choisissez votre compte Google pour le retrouver dans Google Agenda.</string>
+    <string name="calendar_desc">Chaque pointage crée un événement « Nohehout · %1$s » (avec la date hébraïque si l\'option ci-dessous est activée) dans le calendrier du téléphone. Choisissez votre compte Google pour le retrouver dans Google Agenda.</string>
+    <string name="hebrew_calendar_label">Calendrier hébraïque</string>
+    <string name="hebrew_calendar_desc">Affiche les dates hébraïques sur l\'accueil, dans le récapitulatif mensuel et la fiche d\'édition, et les ajoute aux événements du calendrier du téléphone. Désactivez pour utiliser le calendrier grégorien.</string>
     <string name="calendar_used">Calendrier utilisé</string>
     <string name="calendar_none">Aucun</string>
     <string name="calendar_fallback">Calendrier</string>
@@ -108,7 +110,7 @@
     <string name="language_label">Langue de l\'application</string>
     <string name="language_fr">Français</string>
     <string name="language_he">עברית</string>
-    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.5\nLes journées non saisies sont considérées présentes.</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.6\nLes journées non saisies sont considérées présentes.</string>
     <string name="toast_cal_perm_denied">Permission calendrier refusée</string>
     <string name="toast_no_calendar">Aucun calendrier accessible. Ajoutez d\'abord un compte Google dans les paramètres Android.</string>
     <string name="dialog_pick_calendar">Choisir le calendrier</string>
@@ -126,6 +128,7 @@
 
     <!-- Calendrier -->
     <string name="cal_title">Nohehout · %1$s · %2$s</string>
+    <string name="cal_title_plain">Nohehout · %1$s</string>
     <string name="cal_desc_date">Date hébraïque : %s</string>
     <string name="cal_desc_late">Arrivée : %1$s · Départ : %2$s · Retard : %3$d min</string>
     <string name="cal_desc_ontime">Arrivée : %1$s · Départ : %2$s · À l\'heure</string>

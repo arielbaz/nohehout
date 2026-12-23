@@ -248,7 +248,11 @@ class MainActivity : AppCompatActivity() {
         tvLiveClock.text = LocalTime.now().format(clockFormat)
         val dateFormat = DateTimeFormatter.ofPattern(getString(R.string.date_pattern_full), locale)
         val gregorianDate = today.format(dateFormat).replaceFirstChar { it.uppercase(locale) }
-        tvDate.text = gregorianDate + "\n" + HebrewDates.fullLabel(today, locale)
+        tvDate.text = if (settings.hebrewCalendar) {
+            gregorianDate + "\n" + HebrewDates.fullLabel(today, locale)
+        } else {
+            gregorianDate
+        }
         tvGreeting.text = if (now < 12 * 60) getString(R.string.greet_morning) else getString(R.string.greet_afternoon)
         tvCollel.text = DataStore.collelName()
 
@@ -336,16 +340,27 @@ class MainActivity : AppCompatActivity() {
             tvSessionClosed.visibility = View.GONE
         }
 
-        // Résumé du mois hébraïque en cours (du 1er au 29/30, dimanche → jeudi)
-        val hebrewMonth = HebrewDates.currentMonth()
-        val stats = DataStore.hebrewMonthStats(hebrewMonth)
-        tvMonthTotal.text = DataStore.formatDuration(this, stats.total)
-        val monthName = HebrewDates.monthName(hebrewMonth, locale).lowercase(locale)
-        tvMonthSub.text = getString(
-            R.string.month_total_sub,
-            monthName,
-            HebrewDates.yearLabel(hebrewMonth.year, locale)
-        )
+        // Résumé du mois en cours : mois hébraïque (1er → 29/30) ou mois grégorien selon le réglage
+        if (settings.hebrewCalendar) {
+            val hebrewMonth = HebrewDates.currentMonth()
+            val stats = DataStore.hebrewMonthStats(hebrewMonth)
+            tvMonthTotal.text = DataStore.formatDuration(this, stats.total)
+            val monthName = HebrewDates.monthName(hebrewMonth, locale).lowercase(locale)
+            tvMonthSub.text = getString(
+                R.string.month_total_sub,
+                monthName,
+                HebrewDates.yearLabel(hebrewMonth.year, locale)
+            )
+        } else {
+            val ym = java.time.YearMonth.now()
+            val stats = DataStore.monthStats(ym.atDay(1), ym.atEndOfMonth())
+            tvMonthTotal.text = DataStore.formatDuration(this, stats.total)
+            tvMonthSub.text = getString(
+                R.string.month_total_sub,
+                HebrewDates.gregorianMonthName(ym, locale),
+                ym.year.toString()
+            )
+        }
 
         bindRecentDays(today, settings)
     }

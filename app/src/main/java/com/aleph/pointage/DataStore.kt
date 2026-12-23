@@ -42,7 +42,8 @@ data class AppSettings(
     val graceMinutes: Int = 0,
     val calendarEnabled: Boolean = false,
     val calendarId: Long = -1L,
-    val calendarLabel: String = ""
+    val calendarLabel: String = "",
+    val hebrewCalendar: Boolean = true
 ) {
     fun startOf(index: Int): Int = if (index == 0) s1Start else s2Start
     fun endOf(index: Int): Int = if (index == 0) s1End else s2End
@@ -95,7 +96,8 @@ object DataStore {
         graceMinutes = prefs.getInt("graceMinutes", 0),
         calendarEnabled = prefs.getBoolean("calendarEnabled", false),
         calendarId = prefs.getLong("calendarId", -1L),
-        calendarLabel = prefs.getString("calendarLabel", "") ?: ""
+        calendarLabel = prefs.getString("calendarLabel", "") ?: "",
+        hebrewCalendar = prefs.getBoolean("hebrewCalendar", true)
     )
 
     fun saveSettings(s: AppSettings) {
@@ -110,6 +112,7 @@ object DataStore {
             .putBoolean("calendarEnabled", s.calendarEnabled)
             .putLong("calendarId", s.calendarId)
             .putString("calendarLabel", s.calendarLabel)
+            .putBoolean("hebrewCalendar", s.hebrewCalendar)
             .apply()
     }
 

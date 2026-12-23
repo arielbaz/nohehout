@@ -38,6 +38,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var tvCalendarDesc: TextView
     private lateinit var swReminder: MaterialSwitch
     private lateinit var swCalendar: MaterialSwitch
+    private lateinit var swHebrewCalendar: MaterialSwitch
     private lateinit var tvLangFrCheck: TextView
     private lateinit var tvLangHeCheck: TextView
 
@@ -99,6 +100,7 @@ class SettingsActivity : AppCompatActivity() {
         tvCalendarDesc = findViewById(R.id.tvCalendarDesc)
         swReminder = findViewById(R.id.swReminder)
         swCalendar = findViewById(R.id.swCalendar)
+        swHebrewCalendar = findViewById(R.id.swHebrewCalendar)
         tvLangFrCheck = findViewById(R.id.tvLangFrCheck)
         tvLangHeCheck = findViewById(R.id.tvLangHeCheck)
 
@@ -148,6 +150,11 @@ class SettingsActivity : AppCompatActivity() {
                 settings = settings.copy(calendarEnabled = false)
                 persist()
             }
+        }
+        swHebrewCalendar.setOnCheckedChangeListener { _, checked ->
+            if (updating) return@setOnCheckedChangeListener
+            settings = settings.copy(hebrewCalendar = checked)
+            persist()
         }
         findViewById<View>(R.id.rowCollel).setOnClickListener { editCollelName() }
         findViewById<View>(R.id.rowExport).setOnClickListener {
@@ -318,6 +325,7 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             getString(R.string.calendar_none)
         }
+        swHebrewCalendar.isChecked = settings.hebrewCalendar
         val autoOn = DataStore.autoEnabled()
         val triggerCount = DataStore.triggers().count { it.enabled }
         findViewById<TextView>(R.id.tvAutoSummary).text =

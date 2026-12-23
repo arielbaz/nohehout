@@ -20,11 +20,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 class MonthActivity : AppCompatActivity() {
 
-    private lateinit var anchor: HebrewMonth
+    /** Date de référence de la vue courante (mois hébraïque ou grégorien selon le réglage). */
+    private lateinit var anchorDate: LocalDate
 
     private lateinit var tvMonthLabel: TextView
     private lateinit var tvMonthRange: TextView
@@ -53,7 +55,7 @@ class MonthActivity : AppCompatActivity() {
 
         val initialDate = intent.getStringExtra(EXTRA_DATE)
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        anchor = HebrewDates.monthContaining(initialDate ?: LocalDate.now())
+        anchorDate = initialDate ?: LocalDate.now()
 
         tvMonthLabel = findViewById(R.id.tvMonthLabel)
         tvMonthRange = findViewById(R.id.tvMonthRange)
@@ -81,15 +83,27 @@ class MonthActivity : AppCompatActivity() {
         }
     }
 
+    /** Bornes du mois affiché : mois hébraïque ou mois grégorien selon le réglage. */
+    private fun viewBounds(settings: AppSettings): Pair<LocalDate, LocalDate> {
+        return if (settings.hebrewCalendar) {
+            val m = HebrewDates.monthContaining(anchorDate)
+            m.start to m.end
+        } else {
+            val ym = YearMonth.from(anchorDate)
+            ym.atDay(1) to ym.atEndOfMonth()
+        }
+    }
+
     /** Choisir n'importe quelle date (mois précédents compris) puis saisir ses heures. */
     private fun pickDateToEdit() {
         val today = LocalDate.now()
-        val initial = if (anchor.contains(today)) today else anchor.start
+        val (start, end) = viewBounds(DataStore.settings())
+        val initial = if (!today.isBefore(start) && !today.isAfter(end)) today else start
         DatePickerDialog(
             this,
             { _, y, m, d ->
                 val date = LocalDate.of(y, m + 1, d)
-                anchor = HebrewDates.monthContaining(date)
+                anchorDate = date
                 refresh()
                 showEditDialog(date)
             },
@@ -105,18 +119,29 @@ class MonthActivity : AppCompatActivity() {
     }
 
     private fun shiftMonth(delta: Int) {
-        anchor = HebrewDates.shift(anchor, delta)
+        if (DataStore.settings().hebrewCalendar) {
+            anchorDate = HebrewDates.shift(HebrewDates.monthContaining(anchorDate), delta).start
+        } else {
+            anchorDate = YearMonth.from(anchorDate).plusMonths(delta.toLong()).atDay(1)
+        }
         refresh()
     }
 
     private fun refresh() {
         val locale = locale()
-        val month = anchor
         val settings = DataStore.settings()
-        val stats = DataStore.hebrewMonthStats(month)
+        val (start, end) = viewBounds(settings)
+        val stats = DataStore.monthStats(start, end)
 
-        tvMonthLabel.text = HebrewDates.label(this, month)
-        tvMonthRange.text = HebrewDates.gregorianRange(month, locale)
+        if (settings.hebrewCalendar) {
+            val month = HebrewDates.monthContaining(anchorDate)
+            tvMonthLabel.text = HebrewDates.label(this, month)
+            tvMonthRange.text = HebrewDates.gregorianRange(month, locale)
+        } else {
+            val ym = YearMonth.from(anchorDate)
+            tvMonthLabel.text = HebrewDates.gregorianMonthTitle(ym, locale)
+            tvMonthRange.text = HebrewDates.gregorianMonthRange(ym, locale)
+        }
         tvMonthBig.text = getString(R.string.min_fmt, stats.total)
         tvMonthBigSub.text = getString(R.string.month_total_sub_pointed, stats.pointedSessions)
         tvStatS1.text = getString(R.string.min_fmt, stats.s1Total)
@@ -124,7 +149,7 @@ class MonthActivity : AppCompatActivity() {
         tvStatLateDays.text = getString(R.string.days_fmt, stats.lateDays)
 
         buildWeekHeader(locale)
-        buildGrid(month, settings, locale)
+        buildGrid(start, end, settings, locale)
         tvEmpty.visibility = if (stats.pointedSessions == 0) View.VISIBLE else View.GONE
     }
 
@@ -148,12 +173,12 @@ class MonthActivity : AppCompatActivity() {
         }
     }
 
-    /** Grille compacte : tout le mois hébraïque visible d'un coup (1 → 29/30). */
-    private fun buildGrid(month: HebrewMonth, settings: AppSettings, locale: java.util.Locale) {
+    /** Grille compacte : tout le mois visible d'un coup (1 → 29/30 en hébraïque, 1 → 28/31 en grégorien). */
+    private fun buildGrid(start: LocalDate, end: LocalDate, settings: AppSettings, locale: java.util.Locale) {
         grid.removeAllViews()
         val today = LocalDate.now()
-        val days = DataStore.monthDays(month.start, month.end)
-        val firstDow = month.start.dayOfWeek.value % 7 // dimanche = 0
+        val days = DataStore.monthDays(start, end)
+        val firstDow = start.dayOfWeek.value % 7 // dimanche = 0
         var week = 0
         while (week * 7 < days.size + firstDow) {
             val row = LinearLayout(this).apply {
@@ -172,7 +197,13 @@ class MonthActivity : AppCompatActivity() {
                     })
                 } else {
                     val (date, record) = days[positionInMonth]
-                    row.addView(buildDayCell(date, positionInMonth + 1, record, settings, locale, today))
+                    val dayNumber = positionInMonth + 1
+                    val label = if (settings.hebrewCalendar) {
+                        HebrewDates.dayLabel(dayNumber, locale)
+                    } else {
+                        dayNumber.toString()
+                    }
+                    row.addView(buildDayCell(date, label, record, settings, locale, today))
                 }
             }
             grid.addView(row)
@@ -182,7 +213,7 @@ class MonthActivity : AppCompatActivity() {
 
     private fun buildDayCell(
         date: LocalDate,
-        hebrewDay: Int,
+        dayLabel: String,
         record: DayRecord,
         settings: AppSettings,
         locale: java.util.Locale,
@@ -223,7 +254,7 @@ class MonthActivity : AppCompatActivity() {
         }
 
         content.addView(TextView(this).apply {
-            text = HebrewDates.dayLabel(hebrewDay, locale)
+            text = dayLabel
             gravity = Gravity.CENTER
             textSize = 13f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -395,7 +426,7 @@ class MonthActivity : AppCompatActivity() {
         editDialog = MaterialAlertDialogBuilder(this)
             .setTitle(
                 date.format(fullFormat).replaceFirstChar { it.uppercase(locale) } +
-                    " · " + HebrewDates.fullLabel(date, locale)
+                    if (s.hebrewCalendar) " · " + HebrewDates.fullLabel(date, locale) else ""
             )
             .setView(container)
             .setPositiveButton(R.string.close, null)

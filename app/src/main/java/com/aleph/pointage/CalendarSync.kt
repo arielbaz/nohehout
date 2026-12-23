@@ -71,8 +71,6 @@ object CalendarSync {
         val late = DataStore.sessionLate(record, index, settings)
 
         val locale = DataStore.uiLocale(context)
-        val hebrewDate = HebrewDates.fullLabel(date, locale)
-        val title = context.getString(R.string.cal_title, DataStore.sederName(context, index), hebrewDate)
         val arrivalText = DataStore.formatTime(arrival)
         val departureText = DataStore.formatTime(departure)
         val details = if (late > 0) {
@@ -80,7 +78,16 @@ object CalendarSync {
         } else {
             context.getString(R.string.cal_desc_ontime, arrivalText, departureText)
         }
-        val description = context.getString(R.string.cal_desc_date, hebrewDate) + "\n" + details
+        val title: String
+        val description: String
+        if (settings.hebrewCalendar) {
+            val hebrewDate = HebrewDates.fullLabel(date, locale)
+            title = context.getString(R.string.cal_title, DataStore.sederName(context, index), hebrewDate)
+            description = context.getString(R.string.cal_desc_date, hebrewDate) + "\n" + details
+        } else {
+            title = context.getString(R.string.cal_title_plain, DataStore.sederName(context, index))
+            description = details
+        }
 
         val begin = millis(date, arrival)
         val finish = maxOf(millis(date, departure), begin + 15 * 60 * 1000L)
