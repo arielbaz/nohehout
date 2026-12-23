@@ -345,11 +345,9 @@ class MainActivity : AppCompatActivity() {
             val hebrewMonth = HebrewDates.currentMonth()
             val stats = DataStore.hebrewMonthStats(hebrewMonth)
             tvMonthTotal.text = DataStore.formatDuration(this, stats.total)
-            val monthName = HebrewDates.monthName(hebrewMonth, locale).lowercase(locale)
             tvMonthSub.text = getString(
-                R.string.month_total_sub,
-                monthName,
-                HebrewDates.yearLabel(hebrewMonth.year, locale)
+                R.string.month_total_sub_period,
+                HebrewDates.periodLabel(this, hebrewMonth)
             )
         } else {
             val ym = java.time.YearMonth.now()

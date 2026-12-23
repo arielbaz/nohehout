@@ -31,6 +31,7 @@
       sessionClosed: function (t, e) { return 'Sortie enregistrée à ' + t + ' (fin normale : ' + e + ')'; },
       monthThis: 'CE MOIS-CI',
       monthSub: function (m, y) { return 'de retard cumulé · ' + m + ' ' + y; },
+      monthSubPeriod: function (p) { return 'de retard cumulé · ' + p; },
       lastDays: 'Derniers jours', today: "Aujourd'hui", yesterday: 'Hier',
       presentTap: 'Présent · touchez pour saisir vos heures', present: 'Présent',
       toastArrival: function (t, l) { return l > 0 ? 'Arrivée enregistrée à ' + t + ' · ' + l + ' min de retard' : 'Arrivée enregistrée à ' + t + " · à l'heure"; },
@@ -65,13 +66,13 @@
       graceInfo: function (n) { return 'Les ' + n + ' premières minutes de retard (arrivée tardive ou départ anticipé) ne sont pas comptées.'; },
       toleranceMinutes: 'Minutes de tolérance',
       calendarTitle: 'CALENDRIER', calendarLabel: 'Calendrier hébraïque',
-      calendarDesc: "Affiche les dates hébraïques sur l'accueil, dans le récapitulatif mensuel et la fiche d'édition. Désactivez pour utiliser le calendrier grégorien.",
+      calendarDesc: "Compte les retards par mois hébraïque, du 1er au 1er du mois suivant (ex. du 1 Tichri au 1 Hèchvan), et affiche les dates hébraïques sur l'accueil, dans le récapitulatif mensuel et la fiche d'édition. Désactivez pour utiliser le calendrier grégorien.",
       languageTitle: 'LANGUE', languageLabel: "Langue de l'application", languageFr: 'Français', languageHe: 'עברית',
       localTitle: 'DONNÉES', localLabel: 'Enregistrement local',
       localNote: "Tout est enregistré uniquement dans ce téléphone (stockage local du navigateur). Aucune donnée n'est envoyée sur Internet.",
       localDevice: 'Cet appareil',
       installBtn: "Installer Nohehout sur l'écran d'accueil",
-      footer: 'Nohehout · Collel Lev Mordehai · Web v1.6\nLes journées non saisies sont considérées présentes.',
+      footer: 'Nohehout · Collel Lev Mordehai · Web v1.7\nLes journées non saisies sont considérées présentes.',
       notifReminderTitle: function (s) { return 'Nohehout · ' + s; },
       notifReminderText: function (s, h) { return "C'est l'heure de valider votre arrivée (" + s + ' · ' + h + ').'; },
       notifActionArrive: "J'arrive",
@@ -95,6 +96,7 @@
       sessionClosed: function (t, e) { return 'היציאה נרשמה ב-' + t + ' (סיום רגיל: ' + e + ')'; },
       monthThis: 'החודש',
       monthSub: function (m, y) { return 'איחור מצטבר · ' + m + ' ' + y; },
+      monthSubPeriod: function (p) { return 'איחור מצטבר · ' + p; },
       lastDays: 'ימים אחרונים', today: 'היום', yesterday: 'אתמול',
       presentTap: 'נוכח · הקישו להזנת השעות', present: 'נוכח',
       toastArrival: function (t, l) { return l > 0 ? 'ההגעה נרשמה ב-' + t + ' · איחור של ' + l + ' דק׳' : 'ההגעה נרשמה ב-' + t + ' · בזמן'; },
@@ -129,13 +131,13 @@
       graceInfo: function (n) { return n + ' הדקות הראשונות של איחור (הגעה מאוחרת או יציאה מוקדמת) אינן נספרות.'; },
       toleranceMinutes: 'דקות סבילות',
       calendarTitle: 'לוח', calendarLabel: 'לוח עברי',
-      calendarDesc: 'מציג תאריכים עבריים במסך הבית, בסיכום החודשי ובחלון העריכה. כבו כדי להשתמש בלוח הגריגוריאני.',
+      calendarDesc: 'מחשב איחורים לפי חודש עברי, מא׳ בחודש עד א׳ בחודש הבא (למשל מ־א׳ תשרי עד א׳ בחשוון), ומציג תאריכים עבריים במסך הבית, בסיכום החודשי ובחלון העריכה. כבו כדי להשתמש בלוח הגריגוריאני.',
       languageTitle: 'שפה', languageLabel: 'שפת האפליקציה', languageFr: 'צרפתית', languageHe: 'עברית',
       localTitle: 'נתונים', localLabel: 'שמירה מקומית',
       localNote: 'הכול נשמר רק בטלפון הזה (אחסון מקומי של הדפדפן). שום מידע לא נשלח לאינטרנט.',
       localDevice: 'המכשיר הזה',
       installBtn: 'התקנת Nohehout על מסך הבית',
-      footer: 'Nohehout · Collel Lev Mordehai · גרסה 1.6\nימים ללא דיווח נחשבים לנוכחות.',
+      footer: 'Nohehout · Collel Lev Mordehai · גרסה 1.7\nימים ללא דיווח נחשבים לנוכחות.',
       notifReminderTitle: function (s) { return 'Nohehout · ' + s; },
       notifReminderText: function (s, h) { return 'הגיע הזמן לאשר את ההגעה (' + s + ' · ' + h + ').'; },
       notifActionArrive: 'הגעתי',
@@ -326,6 +328,21 @@
   function hebrewDateLabel(date) {
     var hp = hebParts(date);
     return hebrewDayLabel(hp.day) + ' ' + hebrewMonthName({ year: hp.year, month: hp.month }) + ' ' + hebrewYearLabel(hp.year);
+  }
+  /** Période comptable du mois hébraïque : du 1er du mois au 1er du mois suivant. */
+  function hebrewPeriodLabel(anchor) {
+    var next = nextHebrewMonth(anchor.year, anchor.month);
+    var n1 = hebrewMonthName({ year: anchor.year, month: anchor.month });
+    var n2 = hebrewMonthName({ year: next.year, month: next.month });
+    var y1 = hebrewYearLabel(anchor.year), y2 = hebrewYearLabel(next.year);
+    if (lang === 'he') {
+      return next.year === anchor.year
+        ? 'מ־א׳ ב' + n1 + ' עד א׳ ב' + n2 + ' ' + y1
+        : 'מ־א׳ ב' + n1 + ' ' + y1 + ' עד א׳ ב' + n2 + ' ' + y2;
+    }
+    return next.year === anchor.year
+      ? 'du 1 ' + n1 + ' au 1 ' + n2 + ' ' + y1
+      : 'du 1 ' + n1 + ' ' + y1 + ' au 1 ' + n2 + ' ' + y2;
   }
   function gregorianRange(anchor) {
     var a = anchor.start, b = anchor.end;
@@ -531,7 +548,7 @@
       var hMonth = hebrewMonthContaining(today);
       var stats = monthStatsRange(hMonth);
       $('monthTotal').textContent = formatDuration(stats.total);
-      $('monthSub').textContent = T.monthSub(hebrewMonthName(hMonth).toLowerCase(locale), hebrewYearLabel(hMonth.year));
+      $('monthSub').textContent = T.monthSubPeriod(hebrewPeriodLabel(hMonth));
     } else {
       var gMonth = gregorianMonthContaining(today);
       var gStats = monthStatsRange(gMonth);
@@ -681,7 +698,7 @@
     $('monthLabel').textContent = (isHebrew
       ? hebrewMonthName(anchor) + ' ' + hebrewYearLabel(anchor.year)
       : monthLong(anchor.start) + ' ' + anchor.year).toUpperCase();
-    if ($('monthRange')) $('monthRange').textContent = isHebrew ? gregorianRange(anchor) : '';
+    if ($('monthRange')) $('monthRange').textContent = isHebrew ? hebrewPeriodLabel(anchor) + '\n' + gregorianRange(anchor) : '';
     $('monthBig').textContent = T === I18N.he ? formatDuration(stats.total) : stats.total + ' min';
     $('monthBigSub').textContent = stats.total >= 60 ? T.monthBigSubHours(formatDuration(stats.total)) : T.monthBigSubPlain;
     $('statS1').textContent = T === I18N.he ? formatDuration(stats.s1) : stats.s1 + ' min';

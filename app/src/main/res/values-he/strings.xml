@@ -41,6 +41,9 @@
     <string name="hero_no_arrival">לא דווחה הגעה</string>
     <string name="month_this">החודש</string>
     <string name="month_total_sub">איחור מצטבר · %1$s %2$s</string>
+    <string name="month_total_sub_period">איחור מצטבר · %s</string>
+    <string name="hebrew_period_same">מ־א׳ %1$s עד א׳ %2$s %3$s</string>
+    <string name="hebrew_period_next">מ־א׳ %1$s %2$s עד א׳ %3$s %4$s</string>
     <string name="last_days">ימים אחרונים</string>
     <string name="today">היום</string>
     <string name="yesterday">אתמול</string>
@@ -102,7 +105,7 @@
     <string name="sync_calendar">סנכרון עם היומן</string>
     <string name="calendar_desc">כל דיווח יוצר אירוע « Nohehout · %1$s » (עם התאריך העברי אם האפשרות למטה פעילה) ביומן הטלפון. בחרו את חשבון Google שלכם כדי למצוא אותו ב-Google Calendar.</string>
     <string name="hebrew_calendar_label">לוח עברי</string>
-    <string name="hebrew_calendar_desc">מציג תאריכים עבריים במסך הבית, בסיכום החודשי ובחלון העריכה, ומוסיף אותם לאירועים ביומן הטלפון. כבו כדי להשתמש בלוח הגריגוריאני.</string>
+    <string name="hebrew_calendar_desc">מחשב איחורים לפי חודש עברי, מא׳ בחודש עד א׳ בחודש הבא (למשל מ־א׳ תשרי עד א׳ בחשוון), ומציג תאריכים עבריים במסך הבית, בסיכום החודשי ובחלון העריכה. כבו כדי להשתמש בלוח הגריגוריאני.</string>
     <string name="calendar_used">היומן הנבחר</string>
     <string name="calendar_none">לא נבחר</string>
     <string name="calendar_fallback">יומן</string>
@@ -110,7 +113,7 @@
     <string name="language_label">שפת האפליקציה</string>
     <string name="language_fr">צרפתית</string>
     <string name="language_he">עברית</string>
-    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.6\nימים ללא דיווח נחשבים לנוכחות.</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.7\nימים ללא דיווח נחשבים לנוכחות.</string>
     <string name="toast_cal_perm_denied">ההרשאה ליומן נדחתה</string>
     <string name="toast_no_calendar">אין יומן זמין. הוסיפו קודם חשבון Google בהגדרות Android.</string>
     <string name="dialog_pick_calendar">בחירת יומן</string>

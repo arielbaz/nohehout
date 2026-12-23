@@ -41,6 +41,9 @@
     <string name="hero_no_arrival">Aucune arrivée pointée</string>
     <string name="month_this">CE MOIS-CI</string>
     <string name="month_total_sub">de retard cumulé · %1$s %2$s</string>
+    <string name="month_total_sub_period">de retard cumulé · %s</string>
+    <string name="hebrew_period_same">du 1 %1$s au 1 %2$s %3$s</string>
+    <string name="hebrew_period_next">du 1 %1$s %2$s au 1 %3$s %4$s</string>
     <string name="last_days">Derniers jours</string>
     <string name="today">Aujourd\'hui</string>
     <string name="yesterday">Hier</string>
@@ -102,7 +105,7 @@
     <string name="sync_calendar">Synchroniser avec le calendrier</string>
     <string name="calendar_desc">Chaque pointage crée un événement « Nohehout · %1$s » (avec la date hébraïque si l\'option ci-dessous est activée) dans le calendrier du téléphone. Choisissez votre compte Google pour le retrouver dans Google Agenda.</string>
     <string name="hebrew_calendar_label">Calendrier hébraïque</string>
-    <string name="hebrew_calendar_desc">Affiche les dates hébraïques sur l\'accueil, dans le récapitulatif mensuel et la fiche d\'édition, et les ajoute aux événements du calendrier du téléphone. Désactivez pour utiliser le calendrier grégorien.</string>
+    <string name="hebrew_calendar_desc">Compte les retards par mois hébraïque, du 1er au 1er du mois suivant (ex. du 1 Tichri au 1 Hèchvan), et affiche les dates hébraïques sur l\'accueil, dans le récapitulatif mensuel et la fiche d\'édition. Désactivez pour utiliser le calendrier grégorien.</string>
     <string name="calendar_used">Calendrier utilisé</string>
     <string name="calendar_none">Aucun</string>
     <string name="calendar_fallback">Calendrier</string>
@@ -110,7 +113,7 @@
     <string name="language_label">Langue de l\'application</string>
     <string name="language_fr">Français</string>
     <string name="language_he">עברית</string>
-    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.6\nLes journées non saisies sont considérées présentes.</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · Pointage v1.7\nLes journées non saisies sont considérées présentes.</string>
     <string name="toast_cal_perm_denied">Permission calendrier refusée</string>
     <string name="toast_no_calendar">Aucun calendrier accessible. Ajoutez d\'abord un compte Google dans les paramètres Android.</string>
     <string name="dialog_pick_calendar">Choisir le calendrier</string>

@@ -136,7 +136,8 @@ class MonthActivity : AppCompatActivity() {
         if (settings.hebrewCalendar) {
             val month = HebrewDates.monthContaining(anchorDate)
             tvMonthLabel.text = HebrewDates.label(this, month)
-            tvMonthRange.text = HebrewDates.gregorianRange(month, locale)
+            tvMonthRange.text = HebrewDates.periodLabel(this, month) +
+                "\n" + HebrewDates.gregorianRange(month, locale)
         } else {
             val ym = YearMonth.from(anchorDate)
             tvMonthLabel.text = HebrewDates.gregorianMonthTitle(ym, locale)

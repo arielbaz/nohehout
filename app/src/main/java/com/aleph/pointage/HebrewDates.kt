@@ -149,6 +149,42 @@ object HebrewDates {
 
     fun hebrewMonthName(month: HebrewMonth): String = monthName(month, java.util.Locale("he", "IL"))
 
+    /**
+     * Période comptable du mois hébraïque : du 1er du mois au 1er du mois suivant.
+     * Ex. « du 1 Tichri au 1 Hèchvan 5787 » / « מ־א׳ תשרי עד א׳ חשוון תשפ״ז ».
+     */
+    fun periodLabel(context: Context, month: HebrewMonth): String {
+        val locale = DataStore.uiLocale(context)
+        val next = shift(month, 1)
+        val hebrew = locale.language == "he" || locale.language == "iw"
+        return if (hebrew) {
+            val n1 = prefixBet(monthName(month, locale))
+            val n2 = prefixBet(monthName(next, locale))
+            if (next.year == month.year) {
+                context.getString(R.string.hebrew_period_same, n1, n2, yearLabel(month.year, locale))
+            } else {
+                context.getString(
+                    R.string.hebrew_period_next,
+                    n1, yearLabel(month.year, locale),
+                    n2, yearLabel(next.year, locale)
+                )
+            }
+        } else {
+            if (next.year == month.year) {
+                context.getString(R.string.hebrew_period_same, monthName(month, locale), monthName(next, locale), yearLabel(month.year, locale))
+            } else {
+                context.getString(
+                    R.string.hebrew_period_next,
+                    monthName(month, locale), yearLabel(month.year, locale),
+                    monthName(next, locale), yearLabel(next.year, locale)
+                )
+            }
+        }
+    }
+
+    /** « תשרי » → « בתשרי » (le 1er du mois en hébreu). */
+    private fun prefixBet(name: String): String = "ב$name"
+
     /** Bornes grégoriennes d'un mois grégorien : « 1 déc. – 31 déc. 2026 ». */
     fun gregorianMonthRange(ym: java.time.YearMonth, locale: java.util.Locale): String {
         val start = ym.atDay(1)

@@ -4,9 +4,9 @@ Application Android de pointage des arrivées / départs pour les deux sedarim (
 
 ## Télécharger l'APK
 
-La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.6.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
-Téléchargement direct : **https://nohehout.aribaz.com/Nohehout-v1.6.apk**.
-Ou via USB : `adb install -r Nohehout-v1.6.apk`.
+La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.7.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
+Téléchargement direct : **https://nohehout.aribaz.com/Nohehout-v1.7.apk**.
+Ou via USB : `adb install -r Nohehout-v1.7.apk`.
 
 ## Version web (PWA) — https://nohehout.aribaz.com
 
@@ -55,6 +55,7 @@ Chaque pointage crée ou met à jour un événement **« Nohehout · Seder א ·
 
 ## Historique
 
+- **v1.7** : comptabilité mensuelle explicitement par mois hébraïque, du 1er au 1er du mois suivant (ex. du 1 Tichri au 1 Hèchvan). La période comptable est affichée sur la carte du mois (accueil) et dans le récapitulatif (Android et web), avec les bornes grégoriennes en second. Le réglage « Calendrier hébraïque » reste activé par défaut.
 - **v1.6** : réglage « Calendrier hébraïque » dans les paramètres (Android et web), activé par défaut. Désactivé, l'application revient au calendrier grégorien : date grégorienne seule sur l'accueil et dans la fiche d'édition, événements du téléphone sans date hébraïque, récapitulatif mensuel grégorien (Android et web).
 - **v1.5** : date hébraïque dans les événements du calendrier synchronisé (titre + description, FR/HE), date hébraïque sur l'écran principal et dans la fiche d'édition ; la version web (PWA) passe tout le récapitulatif mensuel au calendrier hébraïque (navigation, jours 1 → 29/30, guématria en hébreu, bornes grégoriennes).
 - **v1.4.1** : les départs anticipés comptent aussi comme retard (minutes manquantes avant la fin normale du seder), en plus du retard à l'arrivée ; la tolérance s'applique au total de la séance.
