@@ -94,7 +94,7 @@ class DayAdapter(private val onClick: (LocalDate) -> Unit) :
                     valueView.text = "${DataStore.formatTime(session.arrival)} → ${DataStore.formatTime(departure)}"
                     valueView.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
                     lateView.visibility = View.VISIBLE
-                    val late = session.late ?: 0
+                    val late = DataStore.sessionLate(session, i, s)
                     if (late > 0) {
                         lateView.text = "-$late"
                         lateView.setTextColor(ContextCompat.getColor(ctx, R.color.warning))
@@ -108,7 +108,7 @@ class DayAdapter(private val onClick: (LocalDate) -> Unit) :
             }
         }
 
-        val total = rec.lateTotal()
+        val total = DataStore.sessionLate(rec.s1, 0, s) + DataStore.sessionLate(rec.s2, 1, s)
         when {
             !schoolDay || !rec.isPointed() -> {
                 holder.tvDayBadge.visibility = View.GONE

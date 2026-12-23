@@ -19,6 +19,8 @@ object Notifications {
     const val CHANNEL_ID = "pointage_rappels"
     const val ID_REMINDER = 1001
     const val ID_CONFIRM = 1002
+    const val AUTO_CHANNEL_ID = "pointage_auto"
+    const val ID_SERVICE = 1003
 
     /** (Re)crée le canal pour que son nom suive aussi la langue choisie. */
     fun ensureChannel(rawContext: Context) {
@@ -37,6 +39,44 @@ object Notifications {
     fun canPost(context: Context): Boolean =
         Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    /** Canal discret de la notification persistante du pointage automatique. */
+    fun ensureAutoChannel(rawContext: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val context = DataStore.localizedContext(rawContext)
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val channel = NotificationChannel(
+            AUTO_CHANNEL_ID,
+            context.getString(R.string.auto_service_channel),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = context.getString(R.string.auto_service_channel_desc)
+            setShowBadge(false)
+        }
+        nm.createNotificationChannel(channel)
+    }
+
+    fun serviceNotification(rawContext: Context): android.app.Notification {
+        val context = DataStore.localizedContext(rawContext)
+        ensureAutoChannel(context)
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPi = PendingIntent.getActivity(
+            context, 2010, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(context, AUTO_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(context.getString(R.string.auto_service_title))
+            .setContentText(context.getString(R.string.auto_service_text))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setContentIntent(openPi)
+            .build()
+    }
 
     fun scheduleReminder(rawContext: Context, settings: AppSettings) {
         val context = DataStore.localizedContext(rawContext)

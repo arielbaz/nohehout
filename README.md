@@ -4,8 +4,9 @@ Application Android de pointage des arrivées / départs pour les deux sedarim (
 
 ## Télécharger l'APK
 
-La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.1.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
-Ou via USB : `adb install -r Nohehout-v1.1.apk`.
+La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.4.1.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
+Téléchargement direct : **https://nohehout.aribaz.com/Nohehout-v1.4.1.apk**.
+Ou via USB : `adb install -r Nohehout-v1.4.1.apk`.
 
 ## Version web (PWA) — https://nohehout.aribaz.com
 
@@ -23,9 +24,11 @@ Redéploiement : `cd web && npm install && npm run deploy` (authentification Clo
   - bouton **rouge « Reparti du Collel »**, affiché uniquement pendant les horaires du seder après avoir pointé son arrivée ; sans action, la séance est clôturée automatiquement à l'heure de fin (13:00 / 19:00) ;
   - **« Corriger l'heure »** (puis « Modifier ») pour ajuster l'heure d'arrivée ;
   - les pastilles **SEDER א / SEDER ב** permettent de passer d'un seder à l'autre ;
-  - une journée sans saisie est considérée **présente** (0 minute de retard) ; chaque minute de retard compte (5 min de retard = 5 min comptées), avec une tolérance réglable (0 par défaut).
+  - une journée sans saisie est considérée **présente** (0 minute de retard) ; chaque minute de retard compte : **retard à l'arrivée + minutes manquantes en cas de départ avant la fin normale** (ex. arrivée à 09:30 pour 09:15 et départ à 12:00 pour 13:00 = 15 + 60 = 75 min comptées), avec une tolérance réglable (0 par défaut).
 - **Derniers jours** : chaque journée affiche deux bulles colorées — **א** (ambre) et **ב** (rose) — avec les minutes de retard de chaque seder (`-45`, `-15`, ou `✓`). Touchez une ligne pour ouvrir la journée et saisir ou corriger les heures.
-- **Récapitulatif du mois** : total des minutes de retard (dimanche → jeudi uniquement), détail par seder, nombre de jours en retard, navigation mois précédent / suivant, liste du 1er au 30/31. Touchez un jour (ou « Saisir / modifier une journée » pour choisir n'importe quelle date, mois précédents compris) pour saisir une arrivée, un départ, ou tout effacer : le total est recalculé immédiatement.
+- **Récapitulatif du mois hébraïque** : le mois suit le calendrier hébraïque (du 1er au 29/30, ex. Tichri, Hèchvan, Kislev… Adar I / Adar II les années embolismiques) avec les bornes grégoriennes, le total des minutes de retard (dimanche → jeudi uniquement), le détail par seder et le nombre de jours en retard. Tout le mois est affiché d'un coup dans une grille compacte (une case par jour, couleur selon le statut, point orange si le jour a une note) ; touchez un jour (ou « Saisir / modifier une journée » pour choisir n'importe quelle date) pour saisir une arrivée, un départ, une **note libre**, ou tout effacer : le total est recalculé immédiatement.
+- **Notes** : chaque journée peut recevoir une note libre, enregistrée localement et incluse dans l'export/import CSV.
+- **Pointage automatique** (Réglages → Pointage automatique) : arrivée et départ déclenchés exactement comme les boutons par **Wi‑Fi**, **boîtier Bluetooth**, **puce NFC**, **QR code** (bouton QR sur l'écran principal ou scan dans les réglages) ou **position précise** (rayon réglable, 10 m possible mais peu fiable en intérieur). La surveillance ne tourne que pendant les plages des sedarim.
 - **Réglages** : horaires des deux sedarim, heure et activation du rappel du matin, tolérance, synchronisation calendrier, **langue (Français / עברית)**.
 
 ## Notification
@@ -51,5 +54,9 @@ Chaque pointage crée ou met à jour un événement **« Nohehout · Seder א »
 
 ## Historique
 
+- **v1.4.1** : les départs anticipés comptent aussi comme retard (minutes manquantes avant la fin normale du seder), en plus du retard à l'arrivée ; la tolérance s'applique au total de la séance.
+- **v1.4** : notes par journée, mois hébraïque complet en grille, pointage automatique (Wi‑Fi, Bluetooth, NFC, QR, position).
+- **v1.3 / v1.3.1** : export/import CSV, nouveau logo.
+- **v1.2** : automatisation (Wi‑Fi, Bluetooth, NFC, QR, position).
 - **v1.1** : édition des jours passés (y compris mois précédents), boutons vert « Arrivé au Collel » / rouge « Reparti du Collel » selon les horaires, jours dimanche → jeudi uniquement, bulles א / ב dans « Derniers jours », plus de statut « En retard », application en hébreu (RTL).
 - **v1.0** : version initiale.

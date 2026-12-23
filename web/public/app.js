@@ -7,6 +7,8 @@
   var SETTINGS_KEY = 'nohehout_settings';
   var LANG_KEY = 'nohehout_lang';
   var REM_KEY = 'nohehout_rem_last';
+  var COLLEL_KEY = 'nohehout_collel';
+  var DEFAULT_COLLEL = 'Collel Lev Mordehaï';
   var ARRIVAL_LEAD = 30;
   var DEFAULT_SETTINGS = { s1Start: 555, s1End: 780, s2Start: 960, s2End: 1140, reminderMinute: 555, reminderEnabled: true, graceMinutes: 0 };
 
@@ -34,15 +36,17 @@
       toastArrival: function (t, l) { return l > 0 ? 'Arrivée enregistrée à ' + t + ' · ' + l + ' min de retard' : 'Arrivée enregistrée à ' + t + " · à l'heure"; },
       dialogDepartureTitle: 'Enregistrer votre départ ?',
       dialogDepartureMsg: function (t, s, e) { return 'Départ à ' + t + '. La fin normale de ' + s + ' est à ' + e + '.'; },
+      dialogDepartureMsgEarly: function (t, s, e, m) { return 'Départ à ' + t + '. La fin normale de ' + s + ' est à ' + e + ' : ' + m + ' min seront comptées comme retard.'; },
       dialogDepartureYes: 'Oui, je repars',
       toastDeparture: function (t) { return 'Départ enregistré à ' + t; },
+      toastDepartedLate: function (t, l) { return 'Départ enregistré à ' + t + ' · ' + l + ' min de retard'; },
       recapTitle: 'Récapitulatif',
       monthBigSubPlain: 'de retard cumulé sur le mois', monthBigSubHours: function (d) { return 'de retard cumulé · soit ' + d; },
       statLateDays: 'Jours en retard', monthDetailTitle: 'Détail du mois', monthHint: 'Touchez un jour pour saisir ou corriger',
       btnAddDay: 'Saisir / modifier une journée',
       monthEmpty: 'Aucun pointage ce mois-ci.\nToutes les journées sont considérées présentes.',
       editArrival: 'Arrivée', editDeparture: function (e) { return 'Départ (sinon ' + e + ')'; },
-      editNotPointed: 'Non pointée', editNormalEnd: 'Fin normale', chipOntime: "à l'heure", chipEarly: "avant l'heure",
+      editNotPointed: 'Non pointée', editNormalEnd: 'Fin normale', chipOntime: "à l'heure", chipEarly: "avant l'heure", chipEarlyMin: function (n) { return '-' + n + ' min'; },
       chipLate: function (n) { return '+' + n + ' min'; },
       editClearedToast: 'Journée réinitialisée (présent par défaut)',
       confirmClearTitle: 'Effacer cette journée ?', confirmClearMsg: "Les heures d'arrivée et de départ seront supprimées. La journée sera considérée présente.", editDelete: 'Effacer',
@@ -57,8 +61,8 @@
       reminderOffInfo: 'Rappel désactivé.',
       reminderWebNote: "Sur le Web, le rappel s'affiche lorsque l'application est ouverte ou en arrière-plan. Installez Nohehout sur l'écran d'accueil pour un accès hors ligne.",
       lateCounting: 'COMPTAGE DES RETARDS', tolerance: 'Tolérance',
-      graceZeroInfo: 'Chaque minute de retard est comptée (5 min de retard = 5 min comptées).',
-      graceInfo: function (n) { return 'Les ' + n + ' premières minutes de retard ne sont pas comptées.'; },
+      graceZeroInfo: "Chaque minute de retard compte, à l'arrivée comme au départ anticipé (5 min de retard = 5 min comptées).",
+      graceInfo: function (n) { return 'Les ' + n + ' premières minutes de retard (arrivée tardive ou départ anticipé) ne sont pas comptées.'; },
       toleranceMinutes: 'Minutes de tolérance',
       languageTitle: 'LANGUE', languageLabel: "Langue de l'application", languageFr: 'Français', languageHe: 'עברית',
       localTitle: 'DONNÉES', localLabel: 'Enregistrement local',
@@ -94,15 +98,17 @@
       toastArrival: function (t, l) { return l > 0 ? 'ההגעה נרשמה ב-' + t + ' · איחור של ' + l + ' דק׳' : 'ההגעה נרשמה ב-' + t + ' · בזמן'; },
       dialogDepartureTitle: 'לרשום יציאה?',
       dialogDepartureMsg: function (t, s, e) { return 'יציאה ב-' + t + '. הסיום הרגיל של ' + s + ' הוא ב-' + e + '.'; },
+      dialogDepartureMsgEarly: function (t, s, e, m) { return 'יציאה ב-' + t + '. הסיום הרגיל של ' + s + ' הוא ב-' + e + ': ' + m + ' דק׳ ייספרו כאיחור.'; },
       dialogDepartureYes: 'כן, יצאתי',
       toastDeparture: function (t) { return 'היציאה נרשמה ב-' + t; },
+      toastDepartedLate: function (t, l) { return 'היציאה נרשמה ב-' + t + ' · איחור של ' + l + ' דק׳'; },
       recapTitle: 'סיכום',
       monthBigSubPlain: 'איחור מצטבר בחודש', monthBigSubHours: function (d) { return 'איחור מצטבר · כלומר ' + d; },
       statLateDays: 'ימים עם איחור', monthDetailTitle: 'פירוט החודש', monthHint: 'הקישו על יום כדי להזין או לתקן',
       btnAddDay: 'הזנה / עריכת יום',
       monthEmpty: 'אין דיווחים החודש.\nכל הימים נחשבים לנוכחות.',
       editArrival: 'הגעה', editDeparture: function (e) { return 'יציאה (אחרת ' + e + ')'; },
-      editNotPointed: 'לא דווח', editNormalEnd: 'סיום רגיל', chipOntime: 'בזמן', chipEarly: 'לפני הזמן',
+      editNotPointed: 'לא דווח', editNormalEnd: 'סיום רגיל', chipOntime: 'בזמן', chipEarly: 'לפני הזמן', chipEarlyMin: function (n) { return '-' + n + ' דק׳'; },
       chipLate: function (n) { return '+' + n + ' דק׳'; },
       editClearedToast: 'היום אופס (נוכח לפי ברירת מחדל)',
       confirmClearTitle: 'למחוק את היום הזה?', confirmClearMsg: 'שעות ההגעה והיציאה יימחקו. היום ייחשב לנוכחות.', editDelete: 'מחיקה',
@@ -117,8 +123,8 @@
       reminderOffInfo: 'התזכורת כבויה.',
       reminderWebNote: 'בדפדפן, התזכורת תופיע כשהאפליקציה פתוחה או ברקע. התקינו את Nohehout על מסך הבית לגישה גם בלי אינטרנט.',
       lateCounting: 'ספירת איחורים', tolerance: 'סבילות',
-      graceZeroInfo: 'כל דקת איחור נספרת (5 דק׳ איחור = 5 דק׳).',
-      graceInfo: function (n) { return n + ' הדקות הראשונות של איחור אינן נספרות.'; },
+      graceZeroInfo: 'כל דקת איחור נספרת, גם בהגעה מאוחרת וגם ביציאה מוקדמת (5 דק׳ איחור = 5 דק׳).',
+      graceInfo: function (n) { return n + ' הדקות הראשונות של איחור (הגעה מאוחרת או יציאה מוקדמת) אינן נספרות.'; },
       toleranceMinutes: 'דקות סבילות',
       languageTitle: 'שפה', languageLabel: 'שפת האפליקציה', languageFr: 'צרפתית', languageHe: 'עברית',
       localTitle: 'נתונים', localLabel: 'שמירה מקומית',
@@ -170,6 +176,14 @@
   function saveSettings() { lsSet(SETTINGS_KEY, JSON.stringify(settings)); }
 
   function emptyDay() { return { s1: { a: null, d: null, l: null }, s2: { a: null, d: null, l: null } }; }
+  function normalizeDay(day, s) {
+    s = s || settings;
+    ['s1', 's2'].forEach(function (sk, idx) {
+      var r = day[sk];
+      r.l = r.a === null ? null : sessionLate(r, idx, s);
+    });
+    return day;
+  }
   function loadDay(key) {
     var raw = lsGet(DAY_KEY + key, null);
     var day = emptyDay();
@@ -181,10 +195,11 @@
         day[sk] = { a: num(r.a), d: num(r.d), l: num(r.l) };
       });
     } catch (e) {}
+    if (settings) normalizeDay(day);
     return day;
   }
   function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
-  function saveDay(key, day) { lsSet(DAY_KEY + key, JSON.stringify({ s1: day.s1, s2: day.s2 })); }
+  function saveDay(key, day) { normalizeDay(day); lsSet(DAY_KEY + key, JSON.stringify({ s1: day.s1, s2: day.s2 })); }
   function clearDay(key) { lsDel(DAY_KEY + key); }
   function sessionOf(day, i) { return i === 0 ? day.s1 : day.s2; }
   function withSession(day, i, rec) {
@@ -193,7 +208,7 @@
     return copy;
   }
   function isPointed(day) { return day.s1.a !== null || day.s2.a !== null; }
-  function lateTotal(day) { return (day.s1.l || 0) + (day.s2.l || 0); }
+  function lateTotal(day) { return sessionLate(day.s1, 0, settings) + sessionLate(day.s2, 1, settings); }
 
   /* ======================= DATES & HORAIRES ======================= */
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -201,13 +216,20 @@
   function rangeStr(a, b) { return LRI + fmt(a) + ' → ' + fmt(b) + PDI; }
   function sederLetter(i) { return LRI + (i === 0 ? 'א' : 'ב') + PDI; }
   function sederName(i) { return T.sederWord + ' ' + sederLetter(i); }
-  function startOf(i) { return i === 0 ? settings.s1Start : settings.s2Start; }
-  function endOf(i) { return i === 0 ? settings.s1End : settings.s2End; }
+  function startOf(i, s) { s = s || settings; return i === 0 ? s.s1Start : s.s2Start; }
+  function endOf(i, s) { s = s || settings; return i === 0 ? s.s1End : s.s2End; }
   function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
   function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function keyToDate(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function isSchoolDay(d) { var w = d.getDay(); return w !== 5 && w !== 6; }
   function lateMinutes(arr, start, grace) { return arr === null ? 0 : Math.max(0, arr - start - grace); }
+  /* Retard compté : minutes de retard à l'arrivée + minutes parties avant la fin normale, moins la tolérance. */
+  function sessionLate(rec, i, s) {
+    if (rec.a === null) return 0;
+    s = s || settings;
+    var total = Math.max(0, rec.a - startOf(i, s)) + (rec.d !== null ? Math.max(0, endOf(i, s) - rec.d) : 0);
+    return Math.max(0, total - s.graceMinutes);
+  }
   function activeSession(now, s) { return now <= s.s1End ? 0 : 1; }
   function canRecordArrival(now, i, s) { var st = i === 0 ? s.s1Start : s.s2Start, en = i === 0 ? s.s1End : s.s2End; return now >= st - ARRIVAL_LEAD && now <= en; }
   function canRecordDeparture(now, i, s) { var st = i === 0 ? s.s1Start : s.s2Start, en = i === 0 ? s.s1End : s.s2End; return now >= st && now <= en; }
@@ -219,8 +241,8 @@
       var date = new Date(y, m, d);
       if (!isSchoolDay(date)) continue;
       var rec = loadDay(dateKey(date));
-      var l1 = rec.s1.a !== null ? (rec.s1.l || 0) : 0;
-      var l2 = rec.s2.a !== null ? (rec.s2.l || 0) : 0;
+      var l1 = rec.s1.a !== null ? sessionLate(rec.s1, 0, settings) : 0;
+      var l2 = rec.s2.a !== null ? sessionLate(rec.s2, 1, settings) : 0;
       if (rec.s1.a !== null) pointed++;
       if (rec.s2.a !== null) pointed++;
       s1 += l1; s2 += l2; total += l1 + l2;
@@ -346,7 +368,7 @@
     var day = loadDay(key);
     var rec = sessionOf(day, selected);
     var start = startOf(selected), end = endOf(selected);
-    var late = rec.l || 0;
+    var late = sessionLate(rec, selected, settings);
     var sName = sederName(selected);
     var range = rangeStr(start, end);
     var locale = T.locale;
@@ -469,8 +491,9 @@
     var day = loadDay(key);
     var rec = sessionOf(day, index);
     if (rec.a !== null) { renderHome(); return; }
-    var late = lateMinutes(now, startOf(index), settings.graceMinutes);
-    rec = { a: now, d: null, l: late };
+    rec = { a: now, d: null, l: null };
+    var late = sessionLate(rec, index, settings);
+    rec.l = late;
     syncDay(key, date, index, rec);
     showToast(T.toastArrival(fmt(now), late));
     renderHome();
@@ -484,8 +507,9 @@
     openTimePicker(initial, sederName(index) + ' · ' + T.editArrival, function (minute) {
       var day = loadDay(key);
       var updated = sessionOf(day, index);
-      updated = { a: minute, d: updated.d, l: lateMinutes(minute, startOf(index), settings.graceMinutes) };
+      updated = { a: minute, d: updated.d, l: null };
       if (updated.d !== null && updated.d < minute) updated.d = null;
+      updated.l = sessionLate(updated, index, settings);
       syncDay(key, new Date(), index, updated);
       renderHome();
     });
@@ -500,15 +524,19 @@
     var rec = sessionOf(loadDay(key), index);
     if (rec.a === null || rec.d !== null) return;
     if (!isSchoolDay(date) || !canRecordDeparture(now, index, settings)) { renderHome(); return; }
+    var early = Math.max(0, end - now);
     openConfirm(
       T.dialogDepartureTitle,
-      T.dialogDepartureMsg(fmt(now), sederName(index), fmt(end)),
+      early > 0
+        ? T.dialogDepartureMsgEarly(fmt(now), sederName(index), fmt(end), early)
+        : T.dialogDepartureMsg(fmt(now), sederName(index), fmt(end)),
       T.dialogDepartureYes, T.cancel,
       function () {
         var r = sessionOf(loadDay(key), index);
-        r = { a: r.a, d: now, l: r.l };
+        r = { a: r.a, d: now, l: null };
+        r.l = sessionLate(r, index, settings);
         syncDay(key, date, index, r);
-        showToast(T.toastDeparture(fmt(now)));
+        showToast(r.l > 0 ? T.toastDepartedLate(fmt(now), r.l) : T.toastDeparture(fmt(now)));
         renderHome();
       }
     );
@@ -559,7 +587,7 @@
         } else {
           var dep = s.d !== null ? s.d : endOf(i);
           valHtml = '<span class="day-value">' + esc(fmt(s.a) + ' → ' + fmt(dep)) + '</span>';
-          var late = s.l || 0;
+          var late = sessionLate(s, i, settings);
           pillHtmlStr = late > 0
             ? '<span class="pill warn day-badge-pill">-' + late + '</span>'
             : '<span class="pill ok day-badge-pill">✓</span>';
@@ -612,16 +640,18 @@
       var rec = sessionOf(day, i);
       var st = startOf(i), en = endOf(i);
       html += '<div class="edit-header">' + esc(T.sederWord.toUpperCase() + ' ' + sederLetter(i) + '  ·  ' + rangeStr(st, en)) + '</div>';
-      html += editRow(i, 'arr', T.editArrival, rec.a !== null ? fmt(rec.a) : T.editNotPointed, rec.a !== null ? chipFor(rec) : null, rec.a !== null);
+      html += editRow(i, 'arr', T.editArrival, rec.a !== null ? fmt(rec.a) : T.editNotPointed, rec.a !== null ? chipFor(rec, i) : null, rec.a !== null);
       if (rec.a !== null) {
-        html += editRow(i, 'dep', T.editDeparture(fmt(en)), rec.d !== null ? fmt(rec.d) : T.editNormalEnd, rec.d !== null ? T.chipEarly : null, rec.d !== null);
+        var earlyMin = rec.d !== null ? Math.max(0, en - rec.d) : 0;
+        var depChip = rec.d !== null ? (earlyMin > 0 ? { text: T.chipEarlyMin(earlyMin), cls: 'warn' } : { text: T.chipOntime, cls: 'ok' }) : null;
+        html += editRow(i, 'dep', T.editDeparture(fmt(en)), rec.d !== null ? fmt(rec.d) : T.editNormalEnd, depChip, rec.d !== null);
       }
     }
     $('editBody').innerHTML = html;
   }
 
-  function chipFor(rec) {
-    var late = rec.l || 0;
+  function chipFor(rec, i) {
+    var late = lateMinutes(rec.a, startOf(i), settings.graceMinutes);
     return late > 0 ? { text: T.chipLate(late), cls: 'warn' } : { text: T.chipOntime, cls: 'ok' };
   }
 
@@ -661,8 +691,9 @@
   function setArrival(key, i, minute) {
     var day = loadDay(key);
     var rec = sessionOf(day, i);
-    var updated = { a: minute, d: rec.d, l: lateMinutes(minute, startOf(i), settings.graceMinutes) };
+    var updated = { a: minute, d: rec.d, l: null };
     if (updated.d !== null && updated.d < minute) updated.d = null;
+    updated.l = sessionLate(updated, i, settings);
     saveDay(key, withSession(day, i, updated));
     renderEdit(); renderMonth();
   }
@@ -670,14 +701,18 @@
     var day = loadDay(key);
     var rec = sessionOf(day, i);
     if (rec.a === null) return;
-    saveDay(key, withSession(day, i, { a: rec.a, d: minute, l: rec.l }));
+    var updated = { a: rec.a, d: minute, l: null };
+    updated.l = sessionLate(updated, i, settings);
+    saveDay(key, withSession(day, i, updated));
     renderEdit(); renderMonth();
   }
   function clearDeparture(key, i) {
     var day = loadDay(key);
     var rec = sessionOf(day, i);
     if (rec.a === null) return;
-    saveDay(key, withSession(day, i, { a: rec.a, d: null, l: rec.l }));
+    var updated = { a: rec.a, d: null, l: null };
+    updated.l = sessionLate(updated, i, settings);
+    saveDay(key, withSession(day, i, updated));
     renderEdit(); renderMonth();
   }
   function clearSession(key, i) {
@@ -1005,6 +1040,156 @@
     checkReminder();
   }
 
+  // ---- Sauvegarde CSV : export et import des pointages ----
+  function toMinutes(s) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    var v = (+m[1]) * 60 + (+m[2]);
+    return v >= 0 && v < 1440 ? v : null;
+  }
+  function csvMsg(text) { var el = $('csvMsg'); if (el) el.textContent = text; }
+  function exportCsv() {
+    var rows = ['date;seder;arrivee;depart;retard_min'];
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(DAY_KEY) === 0) keys.push(k.substring(DAY_KEY.length));
+      }
+    } catch (e) {}
+    keys.sort();
+    keys.forEach(function (key) {
+      var day = loadDay(key);
+      [0, 1].forEach(function (i) {
+        var rec = sessionOf(day, i);
+        if (rec.a === null && rec.d === null) return;
+        rows.push([key, i + 1,
+          rec.a === null ? '' : fmt(rec.a),
+          rec.d === null ? '' : fmt(rec.d),
+          rec.l === null ? '' : rec.l].join(';'));
+      });
+    });
+    if (rows.length === 1) { csvMsg('Aucun pointage à exporter.'); return; }
+    var blob = new Blob(['\ufeff' + rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'nohehout-' + dateKey(new Date()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    csvMsg(rows.length - 1 + ' ligne(s) exportée(s).');
+  }
+  function parseCsvRows(text) {
+    var lines = String(text || '').replace(/^\ufeff/, '').split(/\r?\n/);
+    var rows = [], skipped = 0;
+    lines.forEach(function (line, idx) {
+      if (!line.trim()) return;
+      if (idx === 0 && /^date/i.test(line.trim())) return;
+      var f = line.indexOf(';') >= 0 ? line.split(';') : line.split(',');
+      var key = (f[0] || '').trim(), seder = (f[1] || '').trim();
+      var i = seder === '1' ? 0 : seder === '2' ? 1 : -1;
+      var a = toMinutes(f[2]), d = toMinutes(f[3]);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || i < 0 || (a === null && d === null)) { skipped++; return; }
+      rows.push({ key: key, i: i, a: a, d: d });
+    });
+    return { rows: rows, skipped: skipped };
+  }
+  var pendingImport = null;
+  function prepareImport(text) {
+    var parsed = parseCsvRows(text);
+    var conflicts = [];
+    parsed.rows.forEach(function (row) {
+      var cur = sessionOf(loadDay(row.key), row.i);
+      ['a', 'd'].forEach(function (f) {
+        var nv = row[f];
+        if (nv === null || cur[f] === null || cur[f] === nv) return;
+        conflicts.push({ key: row.key, i: row.i, field: f, cur: cur[f], nw: nv, useNew: false });
+      });
+    });
+    pendingImport = { rows: parsed.rows, skipped: parsed.skipped, conflicts: conflicts };
+    if (conflicts.length === 0) { applyImport(false); return; }
+    renderConflicts();
+  }
+  function applyImport(replaceAll) {
+    if (!pendingImport) return;
+    var working = {}, count = 0;
+    var conflictAt = {};
+    pendingImport.conflicts.forEach(function (c) { conflictAt[c.key + '|' + c.i + '|' + c.field] = c; });
+    pendingImport.rows.forEach(function (row) {
+      if (!working[row.key]) working[row.key] = loadDay(row.key);
+      var day = working[row.key];
+      var rec = Object.assign({}, sessionOf(day, row.i));
+      ['a', 'd'].forEach(function (f) {
+        var nv = row[f];
+        if (nv === null) return;
+        if (rec[f] === null) { rec[f] = nv; return; }
+        if (rec[f] === nv) return;
+        var c = conflictAt[row.key + '|' + row.i + '|' + f];
+        if (replaceAll === true || (replaceAll !== false && c && c.useNew)) rec[f] = nv;
+      });
+      rec.l = rec.a === null ? null : sessionLate(rec, row.i, settings);
+      working[row.key] = withSession(day, row.i, rec);
+      count++;
+    });
+    Object.keys(working).forEach(function (key) { saveDay(key, working[key]); });
+    var msg = count + ' ligne(s) importée(s)' + (pendingImport.skipped ? ', ' + pendingImport.skipped + ' ignorée(s)' : '') + '.';
+    pendingImport = null;
+    closeConflicts();
+    csvMsg(msg);
+    if (currentView === 'home') renderHome();
+  }
+  function renderConflicts() {
+    var body = $('csvConflictBody');
+    var html = '';
+    pendingImport.conflicts.forEach(function (c, k) {
+      var label = c.key + ' · Seder ' + (c.i + 1) + ' · ' + (c.field === 'a' ? 'Arrivée' : 'Départ');
+      html += '<div class="csv-row"><span class="csv-row-label">' + esc(label) + '</span>' +
+        '<button type="button" class="csv-choice" data-k="' + k + '" data-new="0" aria-pressed="' + (!c.useNew) + '">Actuel : ' + fmt(c.cur) + '</button>' +
+        '<button type="button" class="csv-choice" data-k="' + k + '" data-new="1" aria-pressed="' + (!!c.useNew) + '">Fichier : ' + fmt(c.nw) + '</button></div>';
+    });
+    body.innerHTML = html;
+    $('csvOverlay').hidden = false;
+  }
+  function closeConflicts() { $('csvOverlay').hidden = true; $('csvConflictBody').innerHTML = ''; }
+  function setAllConflicts(useNew) {
+    if (!pendingImport) return;
+    pendingImport.conflicts.forEach(function (c) { c.useNew = useNew; });
+    renderConflicts();
+  }
+  function importCsv(text) { prepareImport(text); }
+  function bindCollel() {
+    var input = $('inputCollel');
+    input.value = collelName();
+    input.addEventListener('input', function () { lsSet(COLLEL_KEY, input.value.trim() || DEFAULT_COLLEL); renderCollel(); });
+    renderCollel();
+  }
+  function collelName() { return lsGet(COLLEL_KEY, DEFAULT_COLLEL) || DEFAULT_COLLEL; }
+  function renderCollel() { var el = $('lblCollel'); if (el) el.textContent = collelName(); }
+  function bindData() {
+    $('btnExportCsv').addEventListener('click', exportCsv);
+    $('csvConflictBody').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.csv-choice');
+      if (!b || !pendingImport) return;
+      var c = pendingImport.conflicts[+b.getAttribute('data-k')];
+      c.useNew = b.getAttribute('data-new') === '1';
+      renderConflicts();
+    });
+    $('btnCsvCancel').addEventListener('click', function () { pendingImport = null; closeConflicts(); csvMsg('Import annulé.'); });
+    $('btnCsvKeepAll').addEventListener('click', function () { setAllConflicts(false); });
+    $('btnCsvReplaceAll').addEventListener('click', function () { setAllConflicts(true); });
+    $('btnCsvApply').addEventListener('click', function () { applyImport(undefined); });
+    bindCollel();
+    $('btnImportCsv').addEventListener('click', function () { $('fileImportCsv').click(); });
+    $('fileImportCsv').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () { importCsv(reader.result); e.target.value = ''; };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
   function init() {
     lang = lsGet(LANG_KEY, 'fr') === 'he' ? 'he' : 'fr';
     T = I18N[lang];
@@ -1030,6 +1215,8 @@
         history.replaceState(null, '', location.pathname);
       }
     } catch (e) {}
+
+    bindData();
 
     setInterval(tick, 15000);
     tick();

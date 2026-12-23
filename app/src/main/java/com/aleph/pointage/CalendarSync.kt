@@ -68,7 +68,7 @@ object CalendarSync {
         val start = settings.startOf(index)
         val end = settings.endOf(index)
         val departure = record.departure ?: end
-        val late = record.late ?: 0
+        val late = DataStore.sessionLate(record, index, settings)
 
         val title = "Nohehout · " + DataStore.sederName(context, index)
         val arrivalText = DataStore.formatTime(arrival)

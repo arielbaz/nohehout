@@ -40,7 +40,7 @@
     <string name="hero_waiting_detail">%1$s · %2$s · הקישו על «%3$s»</string>
     <string name="hero_no_arrival">לא דווחה הגעה</string>
     <string name="month_this">החודש</string>
-    <string name="month_total_sub">איחור מצטבר · %1$s %2$d</string>
+    <string name="month_total_sub">איחור מצטבר · %1$s %2$s</string>
     <string name="last_days">ימים אחרונים</string>
     <string name="today">היום</string>
     <string name="yesterday">אתמול</string>
@@ -54,6 +54,7 @@
     <string name="toast_departure">היציאה נרשמה ב-%s</string>
     <string name="dialog_departure_title">לרשום יציאה?</string>
     <string name="dialog_departure_msg">יציאה ב-%1$s. הסיום הרגיל של %2$s הוא ב-%3$s.</string>
+    <string name="dialog_departure_msg_early">יציאה ב-%1$s. הסיום הרגיל של %2$s הוא ב-%3$s: %4$d דק׳ ייספו כאיחור.</string>
     <string name="dialog_departure_yes">כן, יצאתי</string>
 
     <!-- Récapitulatif du mois -->
@@ -71,6 +72,7 @@
     <string name="edit_normal_end">סיום רגיל</string>
     <string name="chip_ontime">בזמן</string>
     <string name="chip_early">לפני הזמן</string>
+    <string name="chip_early_min">-%d דק׳</string>
     <string name="chip_late">+%d דק׳</string>
     <string name="edit_clear_confirm_title">למחוק את היום הזה?</string>
     <string name="edit_clear_confirm_msg">שעות ההגעה והיציאה יימחקו. היום ייחשב לנוכחות.</string>
@@ -93,8 +95,8 @@
     <string name="reminder_off_info">התזכורת כבויה.</string>
     <string name="late_counting">ספירת איחורים</string>
     <string name="tolerance">סבילות</string>
-    <string name="grace_zero_info">כל דקת איחור נספרת (5 דק׳ איחור = 5 דק׳).</string>
-    <string name="grace_info">%d הדקות הראשונות של איחור אינן נספרות.</string>
+    <string name="grace_zero_info">כל דקת איחור נספרת, גם בהגעה מאוחרת וגם ביציאה מוקדמת (5 דק׳ איחור = 5 דק׳).</string>
+    <string name="grace_info">%d הדקות הראשונות של איחור (הגעה מאוחרת או יציאה מוקדמת) אינן נספרות.</string>
     <string name="tolerance_minutes">דקות סבילות</string>
     <string name="calendar_title">יומן</string>
     <string name="sync_calendar">סנכרון עם היומן</string>
@@ -106,7 +108,7 @@
     <string name="language_label">שפת האפליקציה</string>
     <string name="language_fr">צרפתית</string>
     <string name="language_he">עברית</string>
-    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.1\nימים ללא דיווח נחשבים לנוכחות.</string>
+    <string name="footer">Nohehout · Collel Lev Mordehai · גרסה 1.4.1\nימים ללא דיווח נחשבים לנוכחות.</string>
     <string name="toast_cal_perm_denied">ההרשאה ליומן נדחתה</string>
     <string name="toast_no_calendar">אין יומן זמין. הוסיפו קודם חשבון Google בהגדרות Android.</string>
     <string name="dialog_pick_calendar">בחירת יומן</string>
@@ -125,4 +127,100 @@
     <!-- Calendrier -->
     <string name="cal_desc_late">הגעה: %1$s · יציאה: %2$s · איחור: %3$d דק׳</string>
     <string name="cal_desc_ontime">הגעה: %1$s · יציאה: %2$s · בזמן</string>
+    <!-- Automatisation (v1.2) -->
+    <string name="auto_title">אוטומציה</string>
+    <string name="auto_label">נוכחות אוטומטית</string>
+    <string name="auto_desc">כאשר רשת Wi‑Fi, התקן Bluetooth, תג NFC, קוד QR או המיקום מזוהים, שעת ההגעה או היציאה נרשמת בדיוק כמו בלחיצה על הכפתורים. הכול נשאר בטלפון.</string>
+    <string name="auto_on_info">הניטור פעיל בשעות הסדרים (התראה מוצגת).</string>
+    <string name="auto_off_info">כבוי.</string>
+    <string name="auto_wifi_current">＋ שימוש ברשת ה‑Wi‑Fi הנוכחית</string>
+    <string name="auto_wifi_add">＋ הוספת רשת Wi‑Fi…</string>
+    <string name="auto_ble_add">＋ בחירת התקן Bluetooth…</string>
+    <string name="auto_nfc_add">＋ רישום תג NFC…</string>
+    <string name="auto_qr_add">＋ סריקת קוד QR…</string>
+    <string name="auto_geo_add">＋ שימוש במיקום הנוכחי שלי…</string>
+    <string name="auto_empty">אין עדיין טריגרים.</string>
+    <string name="auto_perm_needed">יש לאשר גישה למיקום כדי לקרוא את שם ה‑Wi‑Fi.</string>
+    <string name="auto_wifi_current_none">לא זוהה Wi‑Fi מחובר (או שחסרה הרשאת מיקום).</string>
+    <string name="auto_wifi_added">Wi‑Fi ‏«%s» נוסף</string>
+    <string name="auto_dialog_wifi_title">רשת Wi‑Fi</string>
+    <string name="auto_dialog_wifi_hint">שם הרשת (SSID)</string>
+    <string name="auto_add">הוספה</string>
+    <string name="auto_remove">מחיקה</string>
+    <string name="auto_removed">הטריגר נמחק</string>
+    <string name="auto_scan_wait">מחפש…</string>
+    <string name="auto_scan_none">לא נמצאו התקנים. התקרבו למכשיר ונסו שוב.</string>
+    <string name="auto_scan_retry">נסה שוב</string>
+    <string name="auto_ble_title">בחירת התקן Bluetooth</string>
+    <string name="auto_ble_off">יש להפעיל Bluetooth בהגדרות אנדרואיד ולנסות שוב.</string>
+    <string name="auto_ble_added">התקן Bluetooth ‏«%s» נוסף</string>
+    <string name="auto_nfc_title">קרבו את תג ה‑NFC</string>
+    <string name="auto_nfc_desc">הצמידו את החלק העליון של הטלפון לתג או לתגית עד לרטט.</string>
+    <string name="auto_nfc_added">תג NFC נשמר (%s)</string>
+    <string name="auto_nfc_off">יש להפעיל NFC בהגדרות אנדרואיד ולנסות שוב.</string>
+    <string name="auto_qr_capture_title">סרקו את קוד ה‑QR של הכולל</string>
+    <string name="auto_qr_added">קוד QR נשמר</string>
+    <string name="auto_qr_added_trigger">קוד QR נוסף</string>
+    <string name="auto_geo_title">מיקום הכולל</string>
+    <string name="auto_geo_desc">ההגעה נרשמת בכניסה לרדיוס והיציאה ביציאה ממנו. דיוק ה‑GPS בפועל הוא 5–15 מ׳ בחוץ ולעיתים גרוע בהרבה בבניין: רדיוס של 10 מ׳ עלול להפעיל באיחור או בטעות. רדיוס של 25–40 מ׳ אמין יותר.</string>
+    <string name="auto_geo_capture">שימוש במיקום הנוכחי שלי</string>
+    <string name="auto_geo_waiting">מחפש מיקום…</string>
+    <string name="auto_geo_failed">המיקום לא נמצא. הפעילו את ה‑GPS ונסו שוב.</string>
+    <string name="auto_geo_added">המיקום נשמר (רדיוס %d מ׳)</string>
+    <string name="auto_geo_radius">רדיוס: %d מ׳</string>
+    <string name="auto_geo_edit_radius">שינוי הרדיוס</string>
+    <string name="auto_geo_radius_10">10 מ׳ — הדיוק המרבי התאורטי, לא אמין בבניין</string>
+    <string name="auto_geo_radius_n">%d מ׳</string>
+    <string name="auto_battery">אישור פעולה ברקע</string>
+    <string name="auto_battery_desc">כדי שאנדרואיד לא תעצור את הניטור, אשרו ל‑Nohehout להתעלם מאופטימיזציית הסוללה.</string>
+    <string name="auto_battery_ok">כבר מאושר</string>
+    <string name="type_wifi">Wi‑Fi</string>
+    <string name="type_ble">Bluetooth</string>
+    <string name="type_nfc">NFC</string>
+    <string name="type_qr">קוד QR</string>
+    <string name="type_geo">מיקום</string>
+    <string name="auto_trigger_sub">%1$s · %2$s</string>
+    <string name="auto_service_channel">נוכחות אוטומטית</string>
+    <string name="auto_service_channel_desc">שומר על זיהוי Wi‑Fi, Bluetooth ומיקום בשעות הסדרים</string>
+    <string name="auto_service_title">Nohehout · נוכחות אוטומטית פעילה</string>
+    <string name="auto_service_text">ניטור Wi‑Fi, Bluetooth ומיקום בשעות הסדרים</string>
+    <string name="auto_arrived">ההגעה נרשמה אוטומטית (%1$s) בשעה %2$s%3$s</string>
+    <string name="auto_departed">היציאה נרשמה אוטומטית (%1$s) בשעה %2$s</string>
+    <string name="auto_no_action">אין פעולה אפשרית כרגע (%s)</string>
+    <string name="auto_toast_unknown">טריגר לא מזוהה (%s)</string>
+    <string name="auto_unknown_trigger">טריגר לא ידוע</string>
+    <string name="auto_scan_btn">QR</string>
+    <string name="auto_scan_hint">מקמו את קוד ה‑QR במסגרת</string>
+    <string name="csv_title">נתונים</string>
+    <string name="collel_label">שם הכולל</string>
+    <string name="collel_dialog_title">שם הכולל</string>
+    <string name="collel_save">שמירה</string>
+    <string name="csv_export">ייצוא ל-CSV</string>
+    <string name="csv_import">ייבוא מקובץ CSV</string>
+    <string name="csv_export_done">%1$d שורות יוצאו</string>
+    <string name="csv_bad">הקובץ לא קריא או ריק</string>
+    <string name="csv_import_done">%1$d שורות יובאו, %2$d דולגו</string>
+    <string name="csv_import_cancelled">הייבוא בוטל</string>
+    <string name="csv_conflict_title">התנגשויות בייבוא</string>
+    <string name="csv_conflict_desc">השעות האלה כבר רשומות עם ערך אחר. כברירת מחדל נשמר הערך הקיים.</string>
+    <string name="csv_keep_all">שמור הכול</string>
+    <string name="csv_replace_all">דרוס הכול</string>
+    <string name="csv_apply">החל</string>
+    <string name="csv_cancel">ביטול</string>
+    <string name="csv_current">קיים</string>
+    <string name="csv_incoming">מהקובץ</string>
+    <string name="csv_arrival">הגעה</string>
+    <string name="csv_departure">יציאה</string>
+    <string name="csv_seder">סדר %1$d</string>
+    <!-- Notes & mois hébraïque (v1.4) -->
+    <string name="note_label">הערה</string>
+    <string name="note_hint">הוסיפו הערה ליום הזה…</string>
+    <string name="month_total_sub_pointed">באיחור מצטבר · %d סדרים דווחו</string>
+    <string name="auto_triggers_title">טריגרים</string>
+    <string name="auto_add_title">הוספת טריגר</string>
+    <string name="auto_manage">ניהול הטריגרים</string>
+    <string name="auto_summary_off">כבוי</string>
+    <string name="auto_summary_on">פעיל · %d טריגרים</string>
+    <string name="auto_camera_needed">יש לאשר גישה למצלמה כדי לסרוק קוד QR.</string>
+    <string name="auto_recorded_toast">הנוכחות נרשמה</string>
 </resources>

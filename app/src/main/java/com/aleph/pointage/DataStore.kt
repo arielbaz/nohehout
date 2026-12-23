@@ -19,11 +19,14 @@ data class SessionRecord(
 
 data class DayRecord(
     val s1: SessionRecord = SessionRecord(),
-    val s2: SessionRecord = SessionRecord()
+    val s2: SessionRecord = SessionRecord(),
+    val note: String = ""
 ) {
     fun session(index: Int): SessionRecord = if (index == 0) s1 else s2
     fun withSession(index: Int, value: SessionRecord): DayRecord =
         if (index == 0) copy(s1 = value) else copy(s2 = value)
+
+    fun withNote(value: String): DayRecord = copy(note = value)
 
     fun isPointed(): Boolean = s1.arrival != null || s2.arrival != null
     fun lateTotal(): Int = (s1.late ?: 0) + (s2.late ?: 0)
@@ -51,6 +54,18 @@ data class MonthStats(
     val s2Total: Int,
     val lateDays: Int,
     val pointedSessions: Int
+)
+
+/** Déclencheur automatique : Wi-Fi, boîtier Bluetooth, puce NFC, QR code ou position. */
+data class AutoTrigger(
+    val id: String,
+    val type: String,          // wifi | ble | nfc | qr | geo
+    val value: String = "",    // SSID / adresse MAC / UID NFC / contenu QR
+    val label: String = "",
+    val enabled: Boolean = true,
+    val radius: Int = 30,      // mètres (geo)
+    val lat: Double = 0.0,
+    val lng: Double = 0.0
 )
 
 object DataStore {
@@ -98,6 +113,74 @@ object DataStore {
             .apply()
     }
 
+    // ---------- Automatisation (v1.2) ----------
+
+    fun autoEnabled(): Boolean = prefs.getBoolean("autoEnabled", false)
+
+    fun setAutoEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("autoEnabled", enabled).apply()
+    }
+
+    fun triggers(): List<AutoTrigger> {
+        val raw = prefs.getString("autoTriggers", null) ?: return emptyList()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            val list = ArrayList<AutoTrigger>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optString("id")
+                val type = o.optString("t")
+                if (id.isBlank() || type.isBlank()) continue
+                list.add(
+                    AutoTrigger(
+                        id = id,
+                        type = type,
+                        value = o.optString("v", ""),
+                        label = o.optString("l", ""),
+                        enabled = o.optBoolean("e", true),
+                        radius = o.optInt("r", 30),
+                        lat = o.optDouble("la", 0.0),
+                        lng = o.optDouble("ln", 0.0)
+                    )
+                )
+            }
+            list
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveTriggers(list: List<AutoTrigger>) {
+        val arr = org.json.JSONArray()
+        for (t in list) {
+            arr.put(JSONObject().apply {
+                put("id", t.id)
+                put("t", t.type)
+                put("v", t.value)
+                put("l", t.label)
+                put("e", t.enabled)
+                put("r", t.radius)
+                put("la", t.lat)
+                put("ln", t.lng)
+            })
+        }
+        prefs.edit().putString("autoTriggers", arr.toString()).apply()
+    }
+
+    fun addTrigger(t: AutoTrigger) {
+        val list = triggers().toMutableList()
+        list.add(t)
+        saveTriggers(list)
+    }
+
+    fun updateTrigger(t: AutoTrigger) {
+        saveTriggers(triggers().map { if (it.id == t.id) t else it })
+    }
+
+    fun removeTrigger(id: String) {
+        saveTriggers(triggers().filter { it.id != id })
+    }
+
+    fun newTriggerId(): String = "t" + System.currentTimeMillis().toString(36) + (100..999).random().toString(36)
+
     // ---------- Journées ----------
 
     private fun sessionJson(r: SessionRecord): JSONObject = JSONObject().apply {
@@ -121,47 +204,107 @@ object DataStore {
         )
     }
 
+    const val DEFAULT_COLLEL = "Collel Lev Mordehaï"
+    private const val COLLEL_KEY = "collel_name"
+
+    fun collelName(): String = prefs.getString(COLLEL_KEY, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_COLLEL
+
+    fun setCollelName(name: String) {
+        prefs.edit().putString(COLLEL_KEY, name.trim().ifBlank { DEFAULT_COLLEL }).apply()
+    }
+
+    /** Toutes les journées enregistrées (pour l'export CSV). */
+    fun allDays(): Map<LocalDate, DayRecord> {
+        val out = linkedMapOf<LocalDate, DayRecord>()
+        prefs.all.keys.forEach { k ->
+            if (k.startsWith(DAY_PREFIX)) {
+                runCatching { LocalDate.parse(k.removePrefix(DAY_PREFIX)) }.getOrNull()?.let { out[it] = loadDay(it) }
+            }
+        }
+        return out
+    }
+
     fun loadDay(date: LocalDate): DayRecord {
         val raw = prefs.getString(DAY_PREFIX + date.toString(), null) ?: return DayRecord()
         return runCatching {
             val o = JSONObject(raw)
-            DayRecord(readSession(o.optJSONObject("s1")), readSession(o.optJSONObject("s2")))
+            normalizeDay(
+                DayRecord(
+                    readSession(o.optJSONObject("s1")),
+                    readSession(o.optJSONObject("s2")),
+                    o.optString("n", "")
+                )
+            )
         }.getOrDefault(DayRecord())
     }
 
     fun saveDay(date: LocalDate, record: DayRecord) {
+        val normalized = normalizeDay(record)
         val o = JSONObject()
-        o.put("s1", sessionJson(record.s1))
-        o.put("s2", sessionJson(record.s2))
+        o.put("s1", sessionJson(normalized.s1))
+        o.put("s2", sessionJson(normalized.s2))
+        if (normalized.note.isNotBlank()) o.put("n", normalized.note) else o.put("n", "")
         prefs.edit().putString(DAY_PREFIX + date.toString(), o.toString()).apply()
+    }
+
+    /**
+     * Minutes comptées pour une séance : retard à l'arrivée + départ anticipé
+     * (minutes manquantes avant la fin normale), moins la tolérance.
+     */
+    fun sessionLate(rec: SessionRecord, index: Int, s: AppSettings = settings()): Int {
+        val arrival = rec.arrival ?: return 0
+        val arrivalLate = maxOf(0, arrival - s.startOf(index))
+        val earlyLeave = rec.departure?.let { maxOf(0, s.endOf(index) - it) } ?: 0
+        return maxOf(0, arrivalLate + earlyLeave - s.graceMinutes)
+    }
+
+    /** Recalcule et enregistre en mémoire le retard combiné de chaque séance. */
+    fun normalizeDay(day: DayRecord, s: AppSettings = settings()): DayRecord {
+        fun norm(i: Int, r: SessionRecord): SessionRecord =
+            if (r.arrival == null) r.copy(late = null)
+            else r.copy(late = sessionLate(r, i, s))
+        return day.copy(s1 = norm(0, day.s1), s2 = norm(1, day.s2))
+    }
+
+    fun saveNote(date: LocalDate, note: String) {
+        val current = loadDay(date)
+        val updated = current.withNote(note.trim())
+        if (!updated.isPointed() && updated.note.isBlank() &&
+            updated.s1.departure == null && updated.s2.departure == null
+        ) {
+            clearDay(date)
+        } else {
+            saveDay(date, updated)
+        }
     }
 
     fun clearDay(date: LocalDate) {
         prefs.edit().remove(DAY_PREFIX + date.toString()).apply()
     }
 
-    fun monthDays(year: Int, month: Int): Map<Int, DayRecord> {
-        val length = YearMonth.of(year, month).lengthOfMonth()
-        val result = LinkedHashMap<Int, DayRecord>()
-        for (day in 1..length) {
-            result[day] = loadDay(LocalDate.of(year, month, day))
+    /** Jours d'une plage inclusive (mois hébraïque : du 1er au 29/30). */
+    fun monthDays(start: LocalDate, end: LocalDate): List<Pair<LocalDate, DayRecord>> {
+        val result = ArrayList<Pair<LocalDate, DayRecord>>()
+        var d = start
+        while (!d.isAfter(end)) {
+            result.add(d to loadDay(d))
+            d = d.plusDays(1)
         }
         return result
     }
 
     /** Totalise uniquement les jours qui comptent (dimanche à jeudi). */
-    fun monthStats(year: Int, month: Int): MonthStats {
+    fun monthStats(start: LocalDate, end: LocalDate): MonthStats {
         var total = 0
         var s1 = 0
         var s2 = 0
         var lateDays = 0
         var pointed = 0
-        val days = monthDays(year, month)
-        for ((dayNumber, rec) in days) {
-            val date = LocalDate.of(year, month, dayNumber)
+        val s = settings()
+        for ((date, rec) in monthDays(start, end)) {
             if (!isSchoolDay(date)) continue
-            val l1 = if (rec.s1.arrival != null) rec.s1.late ?: 0 else 0
-            val l2 = if (rec.s2.arrival != null) rec.s2.late ?: 0 else 0
+            val l1 = if (rec.s1.arrival != null) sessionLate(rec.s1, 0, s) else 0
+            val l2 = if (rec.s2.arrival != null) sessionLate(rec.s2, 1, s) else 0
             if (rec.s1.arrival != null) pointed++
             if (rec.s2.arrival != null) pointed++
             s1 += l1
@@ -171,6 +314,8 @@ object DataStore {
         }
         return MonthStats(total, s1, s2, lateDays, pointed)
     }
+
+    fun hebrewMonthStats(month: HebrewMonth): MonthStats = monthStats(month.start, month.end)
 
     // ---------- Horaires & jours ----------
 

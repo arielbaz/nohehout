@@ -115,6 +115,16 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvMonthRange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text=""
+                    android:textColor="@color/white_70"
+                    android:textSize="11sp" />
+
+                <TextView
                     android:id="@+id/tvMonthBig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -254,14 +264,19 @@
             android:textStyle="bold"
             app:cornerRadius="18dp" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvDays"
+        <LinearLayout
+            android:id="@+id/weekHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:clipToPadding="false"
-            android:nestedScrollingEnabled="false"
-            android:overScrollMode="never" />
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/layoutCalendarGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
 
         <TextView
             android:id="@+id/tvEmpty"
