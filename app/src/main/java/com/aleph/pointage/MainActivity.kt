@@ -247,7 +247,8 @@ class MainActivity : AppCompatActivity() {
 
         tvLiveClock.text = LocalTime.now().format(clockFormat)
         val dateFormat = DateTimeFormatter.ofPattern(getString(R.string.date_pattern_full), locale)
-        tvDate.text = today.format(dateFormat).replaceFirstChar { it.uppercase(locale) }
+        val gregorianDate = today.format(dateFormat).replaceFirstChar { it.uppercase(locale) }
+        tvDate.text = gregorianDate + "\n" + HebrewDates.fullLabel(today, locale)
         tvGreeting.text = if (now < 12 * 60) getString(R.string.greet_morning) else getString(R.string.greet_afternoon)
         tvCollel.text = DataStore.collelName()
 

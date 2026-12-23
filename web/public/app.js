@@ -69,7 +69,7 @@
       localNote: "Tout est enregistré uniquement dans ce téléphone (stockage local du navigateur). Aucune donnée n'est envoyée sur Internet.",
       localDevice: 'Cet appareil',
       installBtn: "Installer Nohehout sur l'écran d'accueil",
-      footer: 'Nohehout · Collel Lev Mordehai · Web v1.1\nLes journées non saisies sont considérées présentes.',
+      footer: 'Nohehout · Collel Lev Mordehai · Web v1.5\nLes journées non saisies sont considérées présentes.',
       notifReminderTitle: function (s) { return 'Nohehout · ' + s; },
       notifReminderText: function (s, h) { return "C'est l'heure de valider votre arrivée (" + s + ' · ' + h + ').'; },
       notifActionArrive: "J'arrive",
@@ -131,7 +131,7 @@
       localNote: 'הכול נשמר רק בטלפון הזה (אחסון מקומי של הדפדפן). שום מידע לא נשלח לאינטרנט.',
       localDevice: 'המכשיר הזה',
       installBtn: 'התקנת Nohehout על מסך הבית',
-      footer: 'Nohehout · Collel Lev Mordehai · גרסה 1.1\nימים ללא דיווח נחשבים לנוכחות.',
+      footer: 'Nohehout · Collel Lev Mordehai · גרסה 1.5\nימים ללא דיווח נחשבים לנוכחות.',
       notifReminderTitle: function (s) { return 'Nohehout · ' + s; },
       notifReminderText: function (s, h) { return 'הגיע הזמן לאשר את ההגעה (' + s + ' · ' + h + ').'; },
       notifActionArrive: 'הגעתי',
@@ -147,7 +147,7 @@
   var selected = 0;
   var chosenByUser = false;
   var currentView = 'home';
-  var monthYM = { y: 0, m: 0 };
+  var monthAnchor = null;
   var editDateKey = null;
   var timeCb = null;
   var confirmCb = null;
@@ -222,6 +222,99 @@
   function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function keyToDate(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function isSchoolDay(d) { var w = d.getDay(); return w !== 5 && w !== 6; }
+
+  /* ======================= CALENDRIER HÉBRAÏQUE ======================= */
+  // Mois 0..12 : Tichri (0) … Eloul (12). En année commune, l'indice 5 (Adar I) n'existe pas ;
+  // l'indice 6 est Adar, ou Adar II en année embolismique.
+  var HEB_MONTHS_FR = ['Tichri', 'Hèchvan', 'Kislev', 'Tévèt', 'Chevat', 'Adar I', 'Adar', 'Nissan', 'Iyar', 'Sivan', 'Tamouz', 'Av', 'Eloul'];
+  var HEB_MONTHS_HE = ['תשרי', 'חשוון', 'כסלו', 'טבת', 'שבט', 'אדר א׳', 'אדר', 'ניסן', 'אייר', 'סיון', 'תמוז', 'אב', 'אלול'];
+  var HEB_ICU = { tishri: 0, heshvan: 1, kislev: 2, tevet: 3, shevat: 4, 'adar i': 5, adar: 6, 'adar ii': 6, nisan: 7, iyar: 8, sivan: 9, tamuz: 10, av: 11, elul: 12 };
+  var HEB_ONES = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+  var HEB_TENS = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+  var HEB_HUNDREDS = ['', 'ק', 'ר', 'ש', 'ת'];
+  var hebFmtCache = null;
+
+  function hebParts(date) {
+    if (!hebFmtCache) {
+      hebFmtCache = new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    var noon = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12));
+    var parts = hebFmtCache.formatToParts(noon);
+    var y = 0, mo = 0, day = 0, name = '';
+    parts.forEach(function (p) {
+      if (p.type === 'year') y = parseInt(p.value, 10);
+      else if (p.type === 'month') name = p.value;
+      else if (p.type === 'day') day = parseInt(p.value, 10);
+    });
+    mo = HEB_ICU[String(name).toLowerCase()];
+    return { year: y, month: mo, day: day };
+  }
+  function addDays(date, n) { return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n); }
+  function isHebrewLeap(y) { return ((7 * y + 1) % 19) < 7; }
+  function hebrewMonthContaining(date) {
+    var hp = hebParts(date);
+    var start = addDays(date, -(hp.day - 1));
+    var len = hebParts(addDays(start, 29)).day === 1 ? 29 : 30;
+    return { year: hp.year, month: hp.month, start: start, end: addDays(start, len - 1), days: len };
+  }
+  function nextHebrewMonth(y, m) {
+    if (m === 12) return { year: y + 1, month: 0 };
+    if (!isHebrewLeap(y) && m === 4) return { year: y, month: 6 };
+    return { year: y, month: m + 1 };
+  }
+  function shiftHebrewMonth(anchor, delta) {
+    var y = anchor.year, m = anchor.month, start = anchor.start;
+    var step = delta >= 0 ? 1 : -1;
+    for (var k = 0; k < Math.abs(delta); k++) {
+      if (step > 0) {
+        var len = hebParts(addDays(start, 29)).day === 1 ? 29 : 30;
+        start = addDays(start, len);
+        var nm = nextHebrewMonth(y, m);
+        y = nm.year; m = nm.month;
+      } else {
+        var last = addDays(start, -1);
+        var hp = hebParts(last);
+        y = hp.year; m = hp.month; start = addDays(last, -(hp.day - 1));
+      }
+    }
+    var days = hebParts(addDays(start, 29)).day === 1 ? 29 : 30;
+    return { year: y, month: m, start: start, end: addDays(start, days - 1), days: days };
+  }
+  function hebrewGematria(value) {
+    if (value <= 0) return String(value);
+    var n = value, s = '';
+    while (n >= 400) { s += 'ת'; n -= 400; }
+    if (n >= 100) { s += HEB_HUNDREDS[Math.floor(n / 100)]; n %= 100; }
+    if (n === 15) s += 'טו';
+    else if (n === 16) s += 'טז';
+    else {
+      if (n >= 10) { s += HEB_TENS[Math.floor(n / 10)]; n %= 10; }
+      if (n > 0) s += HEB_ONES[n];
+    }
+    return s.length <= 1 ? s : s.slice(0, -1) + '״' + s.slice(-1);
+  }
+  function hebrewMonthName(month) {
+    var he = lang === 'he';
+    var idx = month.month;
+    var name;
+    if (idx === 5) name = he ? 'אדר א׳' : 'Adar I';
+    else if (idx === 6 && isHebrewLeap(month.year)) name = he ? 'אדר ב׳' : 'Adar II';
+    else name = (he ? HEB_MONTHS_HE : HEB_MONTHS_FR)[idx];
+    return capitalize(name);
+  }
+  function hebrewYearLabel(y) { return lang === 'he' ? hebrewGematria(y % 1000) : String(y); }
+  function hebrewDayLabel(d) { return lang === 'he' ? hebrewGematria(d) : String(d); }
+  function hebrewDateLabel(date) {
+    var hp = hebParts(date);
+    return hebrewDayLabel(hp.day) + ' ' + hebrewMonthName({ year: hp.year, month: hp.month }) + ' ' + hebrewYearLabel(hp.year);
+  }
+  function gregorianRange(anchor) {
+    var a = anchor.start, b = anchor.end;
+    var dFmt = new Intl.DateTimeFormat(T.locale, { day: 'numeric', month: 'short' });
+    var dFmtY = new Intl.DateTimeFormat(T.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    if (a.getFullYear() === b.getFullYear()) return dFmt.format(a) + ' – ' + dFmtY.format(b);
+    return dFmtY.format(a) + ' – ' + dFmtY.format(b);
+  }
   function lateMinutes(arr, start, grace) { return arr === null ? 0 : Math.max(0, arr - start - grace); }
   /* Retard compté : minutes de retard à l'arrivée + minutes parties avant la fin normale, moins la tolérance. */
   function sessionLate(rec, i, s) {
@@ -234,11 +327,10 @@
   function canRecordArrival(now, i, s) { var st = i === 0 ? s.s1Start : s.s2Start, en = i === 0 ? s.s1End : s.s2End; return now >= st - ARRIVAL_LEAD && now <= en; }
   function canRecordDeparture(now, i, s) { var st = i === 0 ? s.s1Start : s.s2Start, en = i === 0 ? s.s1End : s.s2End; return now >= st && now <= en; }
 
-  function monthStats(y, m) {
-    var len = new Date(y, m + 1, 0).getDate();
+  function monthStatsRange(anchor) {
     var total = 0, s1 = 0, s2 = 0, lateDays = 0, pointed = 0;
-    for (var d = 1; d <= len; d++) {
-      var date = new Date(y, m, d);
+    for (var d = 0; d < anchor.days; d++) {
+      var date = addDays(anchor.start, d);
       if (!isSchoolDay(date)) continue;
       var rec = loadDay(dateKey(date));
       var l1 = rec.s1.a !== null ? sessionLate(rec.s1, 0, settings) : 0;
@@ -375,7 +467,7 @@
 
     $('liveClock').textContent = fmt(now);
     $('greet').textContent = now < 720 ? T.greetMorning : T.greetAfternoon;
-    $('heroDate').textContent = dateFullLong(today);
+    $('heroDate').textContent = dateFullLong(today) + ' · ' + hebrewDateLabel(today);
 
     $('chipS1').classList.toggle('active', selected === 0);
     $('chipS2').classList.toggle('active', selected === 1);
@@ -415,11 +507,11 @@
     $('sessionClosed').hidden = !closed;
     $('sessionClosed').textContent = closed;
 
-    // Résumé du mois en cours
-    var y = today.getFullYear(), m = today.getMonth();
-    var stats = monthStats(y, m);
+    // Résumé du mois hébraïque en cours (du 1er au 29/30)
+    var hMonth = hebrewMonthContaining(today);
+    var stats = monthStatsRange(hMonth);
     $('monthTotal').textContent = formatDuration(stats.total);
-    $('monthSub').textContent = T.monthSub(monthLong(today).toLowerCase(locale), y);
+    $('monthSub').textContent = T.monthSub(hebrewMonthName(hMonth).toLowerCase(locale), hebrewYearLabel(hMonth.year));
 
     renderRecent(today);
   }
@@ -543,20 +635,21 @@
   }
 
   /* ======================= RÉCAPITULATIF DU MOIS ======================= */
-  function openMonth(y, m) {
-    monthYM.y = y; monthYM.m = m;
+  function openMonth(anchor) {
+    monthAnchor = anchor;
     showView('month');
   }
 
   function renderMonth() {
-    var y = monthYM.y, m = monthYM.m;
-    var first = new Date(y, m, 1);
-    var len = new Date(y, m + 1, 0).getDate();
-    var stats = monthStats(y, m);
+    var anchor = monthAnchor || hebrewMonthContaining(new Date());
+    monthAnchor = anchor;
+    var stats = monthStatsRange(anchor);
     var today = new Date();
-    var isThisMonth = today.getFullYear() === y && today.getMonth() === m;
+    var todayKey = dateKey(today);
+    var isThisMonth = dateKey(anchor.start) <= todayKey && todayKey <= dateKey(anchor.end);
 
-    $('monthLabel').textContent = (monthLong(first) + ' ' + y).toUpperCase();
+    $('monthLabel').textContent = (hebrewMonthName(anchor) + ' ' + hebrewYearLabel(anchor.year)).toUpperCase();
+    if ($('monthRange')) $('monthRange').textContent = gregorianRange(anchor);
     $('monthBig').textContent = T === I18N.he ? formatDuration(stats.total) : stats.total + ' min';
     $('monthBigSub').textContent = stats.total >= 60 ? T.monthBigSubHours(formatDuration(stats.total)) : T.monthBigSubPlain;
     $('statS1').textContent = T === I18N.he ? formatDuration(stats.s1) : stats.s1 + ' min';
@@ -565,11 +658,11 @@
 
     var wrap = $('monthDays');
     wrap.innerHTML = '';
-    for (var d = 1; d <= len; d++) {
-      var date = new Date(y, m, d);
+    for (var d = 1; d <= anchor.days; d++) {
+      var date = addDays(anchor.start, d - 1);
       var rec = loadDay(dateKey(date));
       var school = isSchoolDay(date);
-      var isToday = isThisMonth && d === today.getDate();
+      var isToday = dateKey(date) === todayKey;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'day-card' + (isToday ? ' today' : '');
@@ -602,7 +695,7 @@
       }
 
       btn.innerHTML =
-        '<span class="day-col"><span class="day-num' + (isToday ? ' today' : '') + '">' + d + '</span><span class="day-dow">' + esc(weekdayShort(date)) + '</span></span>' +
+        '<span class="day-col"><span class="day-num' + (isToday ? ' today' : '') + '">' + esc(hebrewDayLabel(d)) + '</span><span class="day-dow">' + esc(weekdayShort(date)) + '</span></span>' +
         '<span class="day-sessions">' + rows + '</span>' + badge;
       wrap.appendChild(btn);
     }
@@ -629,7 +722,7 @@
     var date = keyToDate(editDateKey);
     var day = loadDay(editDateKey);
     var school = isSchoolDay(date);
-    $('editTitle').textContent = dateFullYear(date);
+    $('editTitle').textContent = dateFullYear(date) + ' · ' + hebrewDateLabel(date);
     $('btnEditClear').textContent = T.deleteAll;
     $('btnEditClose').textContent = T.close;
 
@@ -899,38 +992,39 @@
     $('btnFix').addEventListener('click', correctArrival);
     $('btnLeave').addEventListener('click', recordEarlyDeparture);
     $('btnSettings').addEventListener('click', function () { showView('settings'); });
-    $('cardMonth').addEventListener('click', function () { var d = new Date(); openMonth(d.getFullYear(), d.getMonth()); });
+    $('cardMonth').addEventListener('click', function () { openMonth(hebrewMonthContaining(new Date())); });
 
     $('listRecent').addEventListener('click', function (e) {
       var row = e.target.closest('[data-date]');
       if (!row) return;
       var key = row.getAttribute('data-date');
       var d = keyToDate(key);
-      openMonth(d.getFullYear(), d.getMonth());
+      openMonth(hebrewMonthContaining(d));
       openEdit(key);
     });
 
     $('btnMonthBack').addEventListener('click', function () { showView('home'); });
     $('btnMonthSettings').addEventListener('click', function () { showView('settings'); });
     $('btnPrevMonth').addEventListener('click', function () {
-      var d = new Date(monthYM.y, monthYM.m - 1, 1); monthYM.y = d.getFullYear(); monthYM.m = d.getMonth(); renderMonth();
+      monthAnchor = shiftHebrewMonth(monthAnchor, -1); renderMonth();
     });
     $('btnNextMonth').addEventListener('click', function () {
-      var d = new Date(monthYM.y, monthYM.m + 1, 1); monthYM.y = d.getFullYear(); monthYM.m = d.getMonth(); renderMonth();
+      monthAnchor = shiftHebrewMonth(monthAnchor, 1); renderMonth();
     });
     $('btnAddDay').addEventListener('click', function () {
       var picker = $('datePicker');
       var today = new Date();
-      var isThis = today.getFullYear() === monthYM.y && today.getMonth() === monthYM.m;
-      picker.value = isThis ? dateKey(today) : dateKey(new Date(monthYM.y, monthYM.m, 1));
+      var isThis = dateKey(monthAnchor.start) <= dateKey(today) && dateKey(today) <= dateKey(monthAnchor.end);
+      picker.value = isThis ? dateKey(today) : dateKey(monthAnchor.start);
       if (picker.showPicker) { try { picker.showPicker(); } catch (e) { picker.click(); } } else picker.click();
     });
     $('datePicker').addEventListener('change', function (e) {
       var key = e.target.value;
       if (!key) return;
       var d = keyToDate(key);
-      if (d.getFullYear() !== monthYM.y || d.getMonth() !== monthYM.m) {
-        monthYM.y = d.getFullYear(); monthYM.m = d.getMonth(); renderMonth();
+      var m = hebrewMonthContaining(d);
+      if (!monthAnchor || dateKey(m.start) !== dateKey(monthAnchor.start)) {
+        monthAnchor = m; renderMonth();
       }
       openEdit(key);
     });
@@ -1196,7 +1290,7 @@
     settings = loadSettings();
     selected = activeSession(nowMin(), settings);
     var today = new Date();
-    monthYM.y = today.getFullYear(); monthYM.m = today.getMonth();
+    monthAnchor = hebrewMonthContaining(today);
 
     applyStatic();
     bindEvents();

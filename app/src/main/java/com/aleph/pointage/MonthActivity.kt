@@ -279,9 +279,6 @@ class MonthActivity : AppCompatActivity() {
         val locale = locale()
         val fullFormat = DateTimeFormatter.ofPattern(getString(R.string.date_pattern_full_year), locale)
         val schoolDay = DataStore.isSchoolDay(date)
-        val hebrewDay = HebrewDates.monthContaining(date).let {
-            java.time.temporal.ChronoUnit.DAYS.between(it.start, date).toInt() + 1
-        }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(4), dp(22), dp(4))
@@ -398,7 +395,7 @@ class MonthActivity : AppCompatActivity() {
         editDialog = MaterialAlertDialogBuilder(this)
             .setTitle(
                 date.format(fullFormat).replaceFirstChar { it.uppercase(locale) } +
-                    " · " + HebrewDates.dayLabel(hebrewDay, locale)
+                    " · " + HebrewDates.fullLabel(date, locale)
             )
             .setView(container)
             .setPositiveButton(R.string.close, null)

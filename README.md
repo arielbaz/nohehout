@@ -4,9 +4,9 @@ Application Android de pointage des arrivées / départs pour les deux sedarim (
 
 ## Télécharger l'APK
 
-La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.4.1.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
-Téléchargement direct : **https://nohehout.aribaz.com/Nohehout-v1.4.1.apk**.
-Ou via USB : `adb install -r Nohehout-v1.4.1.apk`.
+La dernière version est dans la section **[Releases](../../releases/latest)** : téléchargez `Nohehout-v1.5.apk`, ouvrez-le sur le téléphone et autorisez l'installation depuis cette source.
+Téléchargement direct : **https://nohehout.aribaz.com/Nohehout-v1.5.apk**.
+Ou via USB : `adb install -r Nohehout-v1.5.apk`.
 
 ## Version web (PWA) — https://nohehout.aribaz.com
 
@@ -27,6 +27,7 @@ Redéploiement : `cd web && npm install && npm run deploy` (authentification Clo
   - une journée sans saisie est considérée **présente** (0 minute de retard) ; chaque minute de retard compte : **retard à l'arrivée + minutes manquantes en cas de départ avant la fin normale** (ex. arrivée à 09:30 pour 09:15 et départ à 12:00 pour 13:00 = 15 + 60 = 75 min comptées), avec une tolérance réglable (0 par défaut).
 - **Derniers jours** : chaque journée affiche deux bulles colorées — **א** (ambre) et **ב** (rose) — avec les minutes de retard de chaque seder (`-45`, `-15`, ou `✓`). Touchez une ligne pour ouvrir la journée et saisir ou corriger les heures.
 - **Récapitulatif du mois hébraïque** : le mois suit le calendrier hébraïque (du 1er au 29/30, ex. Tichri, Hèchvan, Kislev… Adar I / Adar II les années embolismiques) avec les bornes grégoriennes, le total des minutes de retard (dimanche → jeudi uniquement), le détail par seder et le nombre de jours en retard. Tout le mois est affiché d'un coup dans une grille compacte (une case par jour, couleur selon le statut, point orange si le jour a une note) ; touchez un jour (ou « Saisir / modifier une journée » pour choisir n'importe quelle date) pour saisir une arrivée, un départ, une **note libre**, ou tout effacer : le total est recalculé immédiatement.
+- **Date hébraïque partout** : l'écran principal affiche la date hébraïque du jour (`13 Tévèt 5787` / `י״ג טבת תשפ״ז`) sous la date grégorienne ; la fiche d'édition, le récapitulatif et la version web (navigation de mois hébraïque en mois hébraïque, jours 1 → 29/30, guématria en hébreu) suivent aussi le calendrier hébraïque.
 - **Notes** : chaque journée peut recevoir une note libre, enregistrée localement et incluse dans l'export/import CSV.
 - **Pointage automatique** (Réglages → Pointage automatique) : arrivée et départ déclenchés exactement comme les boutons par **Wi‑Fi**, **boîtier Bluetooth**, **puce NFC**, **QR code** (bouton QR sur l'écran principal ou scan dans les réglages) ou **position précise** (rayon réglable, 10 m possible mais peu fiable en intérieur). La surveillance ne tourne que pendant les plages des sedarim.
 - **Réglages** : horaires des deux sedarim, heure et activation du rappel du matin, tolérance, synchronisation calendrier, **langue (Français / עברית)**.
@@ -38,7 +39,7 @@ Chaque matin à l'heure réglée (09:15 par défaut, jours comptés uniquement),
 ## Synchronisation calendrier / Google Agenda
 
 Dans Réglages → Calendrier, activez « Synchroniser avec le calendrier », autorisez l'accès au calendrier puis choisissez un calendrier.
-Chaque pointage crée ou met à jour un événement **« Nohehout · Seder א » ou « Seder ב »** (heure d'arrivée → heure de départ ou fin normale, retard dans la description).
+Chaque pointage crée ou met à jour un événement **« Nohehout · Seder א · 13 Tévèt 5787 »** (en hébreu : `י״ג טבת תשפ״ז`) : la date hébraïque figure dans le titre et la description, avec l'heure d'arrivée → heure de départ ou fin normale et le retard éventuel.
 
 - Si vous choisissez le calendrier de votre **compte Google** sur le téléphone, les événements sont synchronisés automatiquement avec **Google Agenda**.
 - Sans compte Google, la synchronisation se fait avec le calendrier local du téléphone.
@@ -54,6 +55,7 @@ Chaque pointage crée ou met à jour un événement **« Nohehout · Seder א »
 
 ## Historique
 
+- **v1.5** : date hébraïque dans les événements du calendrier synchronisé (titre + description, FR/HE), date hébraïque sur l'écran principal et dans la fiche d'édition ; la version web (PWA) passe tout le récapitulatif mensuel au calendrier hébraïque (navigation, jours 1 → 29/30, guématria en hébreu, bornes grégoriennes).
 - **v1.4.1** : les départs anticipés comptent aussi comme retard (minutes manquantes avant la fin normale du seder), en plus du retard à l'arrivée ; la tolérance s'applique au total de la séance.
 - **v1.4** : notes par journée, mois hébraïque complet en grille, pointage automatique (Wi‑Fi, Bluetooth, NFC, QR, position).
 - **v1.3 / v1.3.1** : export/import CSV, nouveau logo.

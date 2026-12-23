@@ -1,5 +1,5 @@
 /* Nohehout — service worker : met l'application en cache pour un usage hors ligne. */
-var CACHE = 'nohehout-v1401';
+var CACHE = 'nohehout-v150';
 var SHELL = [
   './',
   './index.html',

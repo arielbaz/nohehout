@@ -149,6 +149,13 @@ object HebrewDates {
 
     fun hebrewMonthName(month: HebrewMonth): String = monthName(month, java.util.Locale("he", "IL"))
 
+    /** Date hébraïque complète d'un jour : « 13 Tévèt 5787 » ou « י״ג טבת תשפ״ז ». */
+    fun fullLabel(date: LocalDate, locale: java.util.Locale): String {
+        val m = monthContaining(date)
+        val day = java.time.temporal.ChronoUnit.DAYS.between(m.start, date).toInt() + 1
+        return "${dayLabel(day, locale)} ${monthName(m, locale)} ${yearLabel(m.year, locale)}"
+    }
+
     fun label(context: Context, month: HebrewMonth): String {
         val locale = DataStore.uiLocale(context)
         return "${monthName(month, locale)} ${yearLabel(month.year, locale)}"
